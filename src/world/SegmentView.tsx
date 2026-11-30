@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Group } from 'three'
+import StaticBatchGroup from '../scene/batch/StaticBatchGroup'
 import { runSegmentMotion } from '../scene/shift/runSegmentMotion'
 import type { Segment } from './segment'
 import FigureSpawn from './spawns/FigureSpawn'
@@ -15,6 +16,7 @@ interface SegmentViewProps<P> {
  * Mounts one segment's component in its local frame (its start transform), inside two
  * wrapper groups that stay at rest except while a room shift moves the segment. Any hidden
  * figure the segment holds (and its perch) mounts in the same frame, so it moves with the room.
+ * The segment's static pieces are batched (`StaticBatchGroup`); the figure is not.
  */
 export default function SegmentView<P>({ segment, motion }: SegmentViewProps<P>) {
   const { Component, start } = segment
@@ -43,7 +45,10 @@ export default function SegmentView<P>({ segment, motion }: SegmentViewProps<P>)
       <group ref={outer}>
         <group ref={inner}>
           <group position={[start.x, start.y, start.z]} rotation={[0, start.yaw, 0]}>
-            <Component segment={segment} />
+            {/* The room's static kit pieces merge into one mesh per material once mounted. */}
+            <StaticBatchGroup>
+              <Component segment={segment} />
+            </StaticBatchGroup>
             <FigureSpawn segment={segment as Segment} />
           </group>
         </group>

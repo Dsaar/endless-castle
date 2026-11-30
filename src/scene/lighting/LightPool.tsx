@@ -8,8 +8,11 @@ import { lanternFlicker } from '../kit/flicker'
 import { lanternGutter } from '../signs/lanternGutter'
 import { getLightSources } from './lightSources'
 
-/** How many real point lights exist. Fixed for the whole session, so shaders compile once. */
-export const LIGHT_POOL_SIZE = 10
+/**
+ * How many real point lights exist: the 8 sources nearest the camera. Every other lantern is
+ * emissive paper only. Fixed for the whole session, so shaders compile once.
+ */
+export const LIGHT_POOL_SIZE = 8
 /** Sources scoring further than this are never lit (meters, see `score`). */
 const MAX_REACH = 26
 /** A light fades out over this many meters before it would be handed to another source. */

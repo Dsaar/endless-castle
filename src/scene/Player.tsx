@@ -26,6 +26,7 @@ import {
   MAX_DT,
   MAX_SPEED,
   RECENTER_LAMBDA,
+  REDUCED_MOTION_BOB,
   RUN_SPEED,
   SMOOTH_TIME,
   STAIR_BOB,
@@ -89,6 +90,8 @@ function jolt(t: number, a: number, b: number) {
  * `rollPivot` above the path, so upside down the eye hangs below the ceiling as if standing on
  * it; the look is applied in the rolled frame, so dragging still turns the view the way you drag.
  * The shake (a room shift) jitters the eye a little; never with `prefers-reduced-motion`.
+ * With reduced motion the head-bob is a gentle dip only (no sway, no head roll), the mouse
+ * look-around is off, and `InvertDirector` never rolls the camera.
  */
 export default function Player({ path }: PlayerProps) {
   const canvas = useThree((s) => s.gl.domElement)
@@ -194,17 +197,16 @@ export default function Player({ path }: PlayerProps) {
     // --- Head-bob: one dip per step (lowest at the footfall), one sway per stride ---------
     // On stairs, one dip per riser instead, lowest in the middle of each tread.
     const moving = smoothstep(STILL_SPEED, WALK_SPEED * 0.6, speed)
-    const bobTarget = reducedMotion.current
-      ? 0
-      : BOB_WALK * moving + (BOB_RUN - BOB_WALK) * smoothstep(WALK_SPEED, MAX_SPEED, speed)
+    const bobScale = reducedMotion.current ? REDUCED_MOTION_BOB : 1
+    const bobTarget = (BOB_WALK * moving + (BOB_RUN - BOB_WALK) * smoothstep(WALK_SPEED, MAX_SPEED, speed)) * bobScale
     m.bobAmp = damp(m.bobAmp, bobTarget, BOB_LAMBDA, dt)
-    m.stairAmp = damp(m.stairAmp, reducedMotion.current ? 0 : STAIR_BOB * moving, BOB_LAMBDA, dt)
+    m.stairAmp = damp(m.stairAmp, STAIR_BOB * moving * bobScale, BOB_LAMBDA, dt)
     const phase = (m.distance / STEP_LENGTH) * TWO_PI
     const walkBob = -m.bobAmp * (0.5 + 0.5 * Math.cos(phase))
     const tread = ((point.y - (path.baseHeightAt?.(progress) ?? 0)) / STAIR_RISER) * TWO_PI
     const stairBob = -m.stairAmp * (0.5 + 0.5 * Math.cos(tread))
     const bobY = walkBob + (stairBob - walkBob) * stairs
-    const sway = m.bobAmp * BOB_SWAY * Math.sin(phase / 2)
+    const sway = reducedMotion.current ? 0 : m.bobAmp * BOB_SWAY * Math.sin(phase / 2)
 
     // --- Look ---------------------------------------------------------------------------
     m.lookYaw = clamp(m.lookYaw + input.yawDelta, -LOOK_YAW_LIMIT, LOOK_YAW_LIMIT)

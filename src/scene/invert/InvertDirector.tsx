@@ -22,9 +22,13 @@ const BACK_OUT_SCALE = 0.5
  * applies), so you end up standing on the ceiling among the furniture, the floorboards over
  * your head. INVERT_EXIT before the far door it rolls back, fast enough to be upright by the
  * door even at a run. Walking back out the way you came rolls back too. A teleport snaps it.
+ *
+ * With `prefers-reduced-motion` the camera never rolls: you stay on the floor and see the
+ * furniture hanging from the ceiling above you, and the subtitle says so instead.
  */
 export default function InvertDirector({ generator }: { generator: WorldGenerator }) {
   useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return tellUpright(generator)
     let tween: gsap.core.Tween | null = null
     let target = 0
     let told = false
@@ -84,4 +88,15 @@ export default function InvertDirector({ generator }: { generator: WorldGenerato
   }, [generator])
 
   return null
+}
+
+/** Reduced motion: no roll, only the subtitle, the first time you walk into the chamber. */
+function tellUpright(generator: WorldGenerator) {
+  const unsubscribe = usePlayerStore.subscribe((s) => {
+    const segment = generator.segmentAt(s.progress)
+    if (segment?.kind !== 'inverted' || s.progress - segment.startDistance < INVERT_ENTER) return
+    useSubtitleStore.getState().showSubtitle('The room is furnished on its ceiling.', '天井に座敷がある。', 3)
+    unsubscribe()
+  })
+  return unsubscribe
 }

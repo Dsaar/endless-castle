@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { useGameStore } from '../state/useGameStore'
+import { dprFor, useQualityStore } from '../state/useQualityStore'
 import { useWorldStore } from '../state/useWorldStore'
 import Backdrop from '../world/Backdrop'
 import { INTRO_START } from '../world/segments/gate/layout'
 import World from '../world/World'
 import { WorldGenerator } from '../world/WorldGenerator'
+import AdaptiveQuality from './AdaptiveQuality'
 import Atmosphere from './Atmosphere'
 import AudioListenerBinding from './AudioListenerBinding'
 import DistantCastle from './distant/DistantCastle'
@@ -20,13 +22,20 @@ import InvertDirector from './invert/InvertDirector'
 import LightPool from './lighting/LightPool'
 import Player from './Player'
 import PostEffects from './PostEffects'
-import { CANVAS_DPR, GL_OPTIONS } from './renderer'
+import { GL_OPTIONS } from './renderer'
 import RenderStats from './RenderStats'
+import SceneReady from './SceneReady'
 import ShiftDirector from './shift/ShiftDirector'
 import LanternGutterDirector from './signs/LanternGutterDirector'
 import PresenceDirector from './signs/PresenceDirector'
 import Starfield from './Starfield'
 import './CastleCanvas.css'
+
+// Dev only: `?perf` shows r3f-perf's panel (FPS, draw calls, GPU and CPU time) bottom left.
+const Perf =
+  import.meta.env.DEV && new URLSearchParams(window.location.search).has('perf')
+    ? lazy(() => import('r3f-perf').then((m) => ({ default: m.Perf })))
+    : null
 
 /** `?seed=123` pins the castle's layout; otherwise every visit builds a new one. */
 function worldSeed() {
@@ -38,6 +47,8 @@ function worldSeed() {
 /** The full-screen WebGL layer. Sits behind every HTML overlay. Dims and blurs while the guide is open. */
 export default function CastleCanvas() {
   const rootRef = useRef<HTMLDivElement>(null)
+  // The starting pixel ratio; `AdaptiveQuality` changes it on the live canvas afterwards.
+  const [dpr] = useState(() => dprFor(useQualityStore.getState().level))
   const [generator] = useState(() => {
     const seed = worldSeed()
     useWorldStore.getState().setSeed(seed)
@@ -54,11 +65,15 @@ export default function CastleCanvas() {
   return (
     <div ref={rootRef} className="castle-canvas" aria-hidden="true">
       <Canvas
-        dpr={CANVAS_DPR}
+        dpr={dpr}
         gl={GL_OPTIONS}
         // IntroCameraRig takes over the position and aim before the first frame, then Player.
         camera={{ fov: 55, near: 0.1, far: 1500, position: INTRO_START }}
       >
+        {/* Lowers (or raises) the pixel ratio, bloom resolution, MSAA and particles to hold the frame rate. */}
+        <AdaptiveQuality />
+        {/* Tells the loading screen when the first frames have drawn. */}
+        <SceneReady />
         <Atmosphere />
         <Starfield />
         {/* Dust: many faint, slow motes that never bloom. */}
@@ -96,6 +111,11 @@ export default function CastleCanvas() {
         {/* Lantern crackles and doors are placed around this camera. */}
         <AudioListenerBinding />
         {import.meta.env.DEV && <RenderStats />}
+        {Perf && (
+          <Suspense fallback={null}>
+            <Perf position="bottom-left" minimal={false} />
+          </Suspense>
+        )}
       </Canvas>
     </div>
   )

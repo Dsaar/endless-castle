@@ -5,6 +5,7 @@ import MergedBoxes from '../../scene/kit/MergedBoxes'
 import Roof from '../../scene/kit/Roof'
 import ShojiInstances from '../../scene/kit/ShojiInstances'
 import { buildPavilionLayout, PAVILION_PANEL, type PavilionSpec } from './pavilionLayout'
+import { NO_BATCH } from '../../scene/batch/staticBatch'
 
 /** How far a pavilion drifts up and down (meters). */
 const BOB = 0.22
@@ -29,7 +30,7 @@ export default function FloatingPavilion({ spec }: { spec: PavilionSpec }) {
   })
 
   return (
-    <group ref={ref} position={spec.position} rotation={[0, spec.yaw, 0]}>
+    <group ref={ref} position={spec.position} rotation={[0, spec.yaw, 0]} userData={{ [NO_BATCH]: true }}>
       <MergedBoxes boxes={layout.boxes} seed={spec.seed} />
       <ShojiInstances size={[PAVILION_PANEL, h]} panels={layout.panels} seed={spec.seed} />
       <Roof position={[0, h + 0.3, 0]} size={[w + 1.5, (w + 1.5) * 0.3, d + 1.5]} seed={spec.seed} />

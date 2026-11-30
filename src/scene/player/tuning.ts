@@ -69,6 +69,8 @@ export const BOB_SWAY = 0.45
 export const BOB_ROLL = 0.5
 /** How quickly the bob fades in and out as speed changes. */
 export const BOB_LAMBDA = 5
+/** With `prefers-reduced-motion`: the dip (walking and stairs) is scaled by this, with no sway and no head roll. */
+export const REDUCED_MOTION_BOB = 0.35
 
 // --- Stairs --------------------------------------------------------------------------------
 

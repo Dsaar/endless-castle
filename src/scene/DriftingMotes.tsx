@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { AdditiveBlending, Color, Vector3, type ShaderMaterial } from 'three'
+import { AdditiveBlending, Color, Vector3, type Points, type ShaderMaterial } from 'three'
 import { palette } from '../lib/palette'
 import { createRandom } from '../lib/random'
+import { useParticleShare } from './useParticleShare'
 
 interface DriftingMotesProps {
   /** Number of particles. */
@@ -82,9 +83,11 @@ const fragmentShader = /* glsl */ `
 /**
  * Amber particles in a box that follows the camera, drifting slowly upward.
  * All motion and recycling happen in the vertex shader; the CPU only updates a few uniforms.
+ * Lower quality levels draw only a share of `count` (`useParticleShare`).
  */
 export default function DriftingMotes({ count, volume, rise, size, brightness, flicker, seed }: DriftingMotesProps) {
   const materialRef = useRef<ShaderMaterial>(null)
+  const pointsRef = useRef<Points>(null)
 
   const { positions, seeds } = useMemo(() => {
     const rand = createRandom(seed)
@@ -96,6 +99,11 @@ export default function DriftingMotes({ count, volume, rise, size, brightness, f
     }
     return { positions, seeds }
   }, [count, seed])
+
+  useParticleShare(
+    count,
+    useCallback((n: number) => pointsRef.current?.geometry.setDrawRange(0, n), []),
+  )
 
   const uniforms = useMemo(
     () => ({
@@ -134,7 +142,7 @@ export default function DriftingMotes({ count, volume, rise, size, brightness, f
   })
 
   return (
-    <points frustumCulled={false}>
+    <points ref={pointsRef} frustumCulled={false}>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
         <bufferAttribute attach="attributes-aSeed" args={[seeds, 3]} />

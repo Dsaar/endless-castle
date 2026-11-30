@@ -1,4 +1,4 @@
-import { useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import {
   AdditiveBlending,
@@ -12,6 +12,7 @@ import {
 import { palette } from '../../lib/palette'
 import { createRandom } from '../../lib/random'
 import { useDisposable } from '../kit/useDisposable'
+import { useParticleShare } from '../useParticleShare'
 import { fallFx, fallIntensity } from './fallFx'
 
 /** How many streaks, and the box around the camera they live in (meters). */
@@ -113,6 +114,15 @@ export default function FallStreaks() {
     g.instanceCount = COUNT
     return g
   }, [])
+
+  // Fewer streaks at lower quality levels.
+  useParticleShare(
+    COUNT,
+    useCallback((n: number) => {
+      const g = meshRef.current?.geometry as InstancedBufferGeometry | undefined
+      if (g) g.instanceCount = n
+    }, []),
+  )
 
   const uniforms = useMemo(
     () => ({

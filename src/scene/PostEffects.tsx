@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { Bloom, EffectComposer, Noise, ToneMapping, Vignette } from '@react-three/postprocessing'
-import { ToneMappingMode, type BloomEffect, type VignetteEffect } from 'postprocessing'
+import { ToneMappingMode, type BloomEffect, type EffectComposer as Composer, type VignetteEffect } from 'postprocessing'
 import { useShallow } from 'zustand/react/shallow'
 import { finaleFx } from '../state/finaleFx'
 import { ATMOSPHERE_DEFAULTS, useAtmosphereStore } from '../state/useAtmosphereStore'
+import { qualityPreset, useQualityStore, type QualityPreset } from '../state/useQualityStore'
 import { fallFx, fallIntensity } from './fall/fallFx'
 import { RedShift, type RedShiftEffect } from './finale/RedShiftEffect'
 import { PresenceGrade, type PresenceGradeEffect } from './signs/PresenceGradeEffect'
@@ -36,9 +37,14 @@ import {
  * presence (`presenceFx`, pulsing with its heartbeat), set on the effect each frame. The
  * presence also drives the rim's warp and color split, the desaturation and the dark ripple.
  * The red grade follows `finaleFx.red` (0 the rest of the time: it changes nothing).
+ *
+ * The quality level (`useQualityStore`) sets the bloom's working resolution and mip levels
+ * and the composer's MSAA, on the live objects, so nothing is rebuilt when it changes.
  */
 export default function PostEffects() {
+  const composerRef = useRef<Composer>(null)
   const bloomRef = useRef<BloomEffect>(null)
+  const [initial] = useState(qualityPreset)
   const vignetteRef = useRef<VignetteEffect>(null)
   const redRef = useRef<RedShiftEffect>(null)
   const warpRef = useRef<PresenceWarpEffect>(null)
@@ -67,6 +73,26 @@ export default function PostEffects() {
     if (warpRef.current) warpRef.current.still = reducedMotion
   }, [reducedMotion])
 
+  useEffect(() => {
+    const bloom = bloomRef.current
+    const composer = composerRef.current
+    if (!bloom || !composer) return
+    const restore = scaleBloom(bloom, initial.bloomScale)
+    const apply = (q: QualityPreset) => {
+      composer.multisampling = q.multisampling
+      bloom.mipmapBlurPass.levels = q.bloomLevels
+      restore.setScale(q.bloomScale)
+    }
+    apply(qualityPreset())
+    const unsubscribe = useQualityStore.subscribe((s, prev) => {
+      if (s.level !== prev.level) apply(qualityPreset())
+    })
+    return () => {
+      unsubscribe()
+      restore.dispose()
+    }
+  }, [initial])
+
   useFrame(() => {
     if (redRef.current) redRef.current.amount = finaleFx.red
     warpRef.current?.sync(presenceFx, reducedMotion ? REDUCED_MOTION_WARP : 1)
@@ -86,7 +112,7 @@ export default function PostEffects() {
   })
 
   return (
-    <EffectComposer multisampling={4}>
+    <EffectComposer ref={composerRef} multisampling={initial.multisampling}>
       <PresenceWarp ref={warpRef} />
       <Bloom
         ref={bloomRef}
@@ -94,6 +120,7 @@ export default function PostEffects() {
         luminanceThreshold={ATMOSPHERE_DEFAULTS.bloomThreshold}
         luminanceSmoothing={ATMOSPHERE_DEFAULTS.bloomSmoothing}
         radius={ATMOSPHERE_DEFAULTS.bloomRadius}
+        levels={initial.bloomLevels}
         intensity={bloomIntensity}
       />
       <RedShift ref={redRef} />
@@ -103,4 +130,34 @@ export default function PostEffects() {
       <Noise opacity={0.04} />
     </EffectComposer>
   )
+}
+
+/**
+ * Runs the bloom's luminance pass and mip chain at `scale` of the canvas. With mipmap blur,
+ * `BloomEffect` sizes both from the full canvas, so its `setSize` is wrapped to shrink the
+ * mip chain after it runs. The blurred glow is sampled with linear filtering, so any size works.
+ */
+function scaleBloom(bloom: BloomEffect, initialScale: number) {
+  let scale = initialScale
+  const setSize = bloom.setSize
+  bloom.setSize = function (width: number, height: number) {
+    bloom.luminancePass.resolution.scale = scale
+    setSize.call(bloom, width, height)
+    if (scale < 1) bloom.mipmapBlurPass.setSize(Math.round(width * scale), Math.round(height * scale))
+  }
+  const resize = () => {
+    const { baseWidth, baseHeight } = bloom.resolution
+    if (baseWidth > 0 && baseHeight > 0) bloom.setSize(baseWidth, baseHeight)
+  }
+  resize()
+  return {
+    setScale: (next: number) => {
+      if (next === scale) return
+      scale = next
+      resize()
+    },
+    dispose: () => {
+      bloom.setSize = setSize
+    },
+  }
 }

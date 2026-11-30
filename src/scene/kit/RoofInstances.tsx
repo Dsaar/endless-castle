@@ -13,17 +13,12 @@ interface RoofInstancesProps {
   seed?: number
 }
 
-/** Identical temple roofs (see `Roof`) in three draw calls: tiles, cedar underside, ridge caps. */
+/** Identical temple roofs (see `Roof`) in two draw calls: tiles and ridge caps, cedar underside. */
 export default function RoofInstances({ size, items, seed = 1 }: RoofInstancesProps) {
   const [w, h, d] = size
   const geo = useDisposable(() => buildRoof(w, h, d, seed), [w, h, d, seed])
-  // Group 0 (up-facing) gets tiles, group 1 (underside, gable ends) gets cedar.
+  // Group 0 (up-facing, and the ridge) gets tiles, group 1 (underside, gable ends) gets cedar.
   const materials = useMemo(() => [getRoofTileMaterial(), getWoodMaterial()], [])
 
-  return (
-    <>
-      <KitInstances geometry={geo.shell} material={materials} items={items} />
-      <KitInstances geometry={geo.ridge} material={getRoofTileMaterial()} items={items} />
-    </>
-  )
+  return <KitInstances geometry={geo.shell} material={materials} items={items} />
 }

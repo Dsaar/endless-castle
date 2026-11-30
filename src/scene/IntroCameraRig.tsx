@@ -3,9 +3,10 @@ import { useFrame, useThree } from '@react-three/fiber'
 import gsap from 'gsap'
 import type { Camera } from 'three'
 import { useGameStore } from '../state/useGameStore'
+import { useLoadingStore } from '../state/useLoadingStore'
 import { INTRO_DURATION, INTRO_END, INTRO_START, INTRO_START_PITCH } from '../world/segments/gate/layout'
 
-/** Frames to wait before starting, so shader compiles and texture uploads don't eat the move. */
+/** Frames to wait after loading, so the last compiles and uploads don't eat the move. */
 const WARMUP_FRAMES = 3
 
 interface Pose {
@@ -23,8 +24,8 @@ function applyPose(camera: Camera, p: Pose) {
 
 /**
  * The intro: the camera starts far back over the void and dollies to the start of the
- * bridge (GSAP, power2.out), then flags `introComplete`. With reduced motion it starts
- * at the end.
+ * bridge (GSAP, power2.out), then flags `introComplete`. It waits for the loading screen to
+ * start fading (`useLoadingStore`). With reduced motion it starts at the end.
  */
 export default function IntroCameraRig() {
   const camera = useThree((s) => s.camera)
@@ -55,6 +56,7 @@ export default function IntroCameraRig() {
 
   useFrame(() => {
     if (reduced.current || frames.current > WARMUP_FRAMES) return
+    if (useLoadingStore.getState().stage !== 'done') return
     if (++frames.current <= WARMUP_FRAMES) return
     const p = pose.current
     tween.current = gsap.to(p, {

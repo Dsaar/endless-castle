@@ -471,6 +471,13 @@
   color: var(--hud-dim);
 }
 
+/* Touch screens have no keys to name: just the buttons. */
+@media (hover: none) and (pointer: coarse) {
+  .hud__fork-key {
+    visibility: hidden;
+  }
+}
+
 /* ---- Small screens: everything scales down from the root font-size ---- */
 
 @media (max-width: 640px), (max-height: 480px) {

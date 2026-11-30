@@ -5,6 +5,7 @@ import ShojiPanel from '../../../scene/kit/ShojiPanel'
 import { emitDoorAt } from '../../../state/doors'
 import { WALL_PANEL_SIZE } from '../shojiWall'
 import type { DoorwaySpec } from './layout'
+import { NO_BATCH } from '../../../scene/batch/staticBatch'
 
 interface HallDoorsProps {
   doorway: DoorwaySpec
@@ -52,7 +53,7 @@ export default function HallDoors({ doorway, closed, seed }: HallDoorsProps) {
   }, [closed])
 
   return (
-    <group ref={rootRef} position={doorway.position} rotation={[0, doorway.yaw, 0]}>
+    <group ref={rootRef} position={doorway.position} rotation={[0, doorway.yaw, 0]} userData={{ [NO_BATCH]: true }}>
       <group ref={leftRef} position={[-startX, 0, 0]}>
         <ShojiPanel size={[WIDTH, HEIGHT]} lit seed={seed} />
       </group>

@@ -5,6 +5,7 @@ import ShojiPanel from '../../../scene/kit/ShojiPanel'
 import { emitDoorAt } from '../../../state/doors'
 import { usePlayerStore } from '../../../state/usePlayerStore'
 import { useProgressTrigger } from '../../useProgressTrigger'
+import { NO_BATCH } from '../../../scene/batch/staticBatch'
 
 interface SlidingDoorPairProps {
   /** z of the wall line. */
@@ -70,7 +71,7 @@ export default function SlidingDoorPair({ z, y, width, height, roomSide, track, 
 
   const x0 = startOpen ? openX : closedX
   return (
-    <group ref={rootRef} position={[0, y, z + roomSide * track]}>
+    <group ref={rootRef} position={[0, y, z + roomSide * track]} userData={{ [NO_BATCH]: true }}>
       <group ref={leftRef} position={[-x0, 0, 0]}>
         <ShojiPanel size={[width, height]} seed={seed} />
       </group>

@@ -1,0 +1,77 @@
+/* Above every other layer, on the void, while the castle prepares. Same bronze as the title. */
+.loading-screen {
+  --ls-bronze: color-mix(in srgb, var(--color-lantern) 45%, var(--color-cedar-light));
+
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.4rem;
+  padding: 0 1.5rem;
+  background: var(--color-void);
+  color: var(--color-ui-text);
+}
+
+/* The title screen's faint lantern warmth, centered on the line. */
+.loading-screen__glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(90vw, 640px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--color-lantern) 5%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+
+.loading-screen__kanji {
+  position: relative;
+  margin: 0 0 0.4rem;
+  /* Letter-spacing trails the last glyph; pull it back so the word stays centered. */
+  margin-right: -0.5em;
+  font-size: clamp(1.25rem, 4vw, 1.75rem);
+  letter-spacing: 0.5em;
+  line-height: 1;
+  opacity: 0.18;
+  user-select: none;
+}
+
+/* The thin progress line: a hairline track, a bronze fill with a lantern-bright head. */
+.loading-screen__track {
+  position: relative;
+  width: min(64vw, 280px);
+  height: 1px;
+  background: color-mix(in srgb, var(--color-ui-text) 10%, transparent);
+  overflow: visible;
+}
+
+.loading-screen__fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: linear-gradient(90deg, transparent, var(--ls-bronze) 30%, var(--color-lantern));
+  box-shadow: 0 0 8px color-mix(in srgb, var(--color-lantern) 45%, transparent);
+  transition: transform 0.35s ease-out;
+}
+
+.loading-screen__label {
+  position: relative;
+  margin: 0;
+  /* Same trailing-spacing correction as the kanji. */
+  margin-right: -0.3em;
+  font-size: 0.6875rem;
+  opacity: 0.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-screen__fill {
+    transition: none;
+  }
+}

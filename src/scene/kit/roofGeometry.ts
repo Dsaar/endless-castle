@@ -1,4 +1,4 @@
-import { ExtrudeGeometry, Shape, Vector2, type BufferGeometry } from 'three'
+import { BufferAttribute, BufferGeometry, ExtrudeGeometry, Shape, Vector2 } from 'three'
 import { mergeAndDispose, splitByUpFacing, texturedBox, uvOffsets } from './geometry'
 
 const PROFILE_STEPS = 28 // per slope
@@ -7,15 +7,16 @@ const LENGTH_STEPS = 36
 const TILE_UV = 0.6
 
 export interface RoofGeometry {
+  /** The whole roof: tiles and ridge cap in group 0, cedar underneath in group 1. */
   shell: BufferGeometry
-  ridge: BufferGeometry
   dispose: () => void
 }
 
 /**
  * A gabled temple roof, [width across the slopes, rise to the ridge, length along the ridge]
  * in meters, with its origin under the middle of the ridge at the height of the eave tips.
- * The shell has two material groups: 0 for the tiles on top, 1 for the cedar underneath.
+ * One geometry with two material groups: 0 for the tiles on top and the ridge cap, 1 for the
+ * cedar underneath. Two draw calls per roof.
  */
 export function buildRoof(width: number, rise: number, length: number, seed: number): RoofGeometry {
   const hw = width / 2
@@ -70,14 +71,33 @@ export function buildRoof(width: number, rise: number, length: number, seed: num
     texturedBox([rw * 1.6, rw * 2.2, rw * 0.7], [0, rise + rw * 0.8, hl + rw * 0.2], { uvOffset: off() }),
     texturedBox([rw * 1.6, rw * 2.2, rw * 0.7], [0, rise + rw * 0.8, -hl - rw * 0.2], { uvOffset: off() }),
   ]
-  const ridge = mergeAndDispose(ridgeParts)
+  const roof = withRidge(shell, mergeAndDispose(ridgeParts))
 
-  return {
-    shell,
-    ridge,
-    dispose: () => {
-      shell.dispose()
-      ridge.dispose()
-    },
+  return { shell: roof, dispose: () => roof.dispose() }
+}
+
+/**
+ * Splices the ridge cap into the shell's tile group (both use the tile material), so a roof
+ * draws in two calls instead of three. Disposes both inputs.
+ */
+function withRidge(shell: BufferGeometry, indexedRidge: BufferGeometry): BufferGeometry {
+  const ridge = indexedRidge.toNonIndexed()
+  indexedRidge.dispose()
+  const tiles = shell.groups[0].count
+  const out = new BufferGeometry()
+  for (const name of Object.keys(shell.attributes)) {
+    const a = shell.attributes[name]
+    const r = ridge.attributes[name]
+    const size = a.itemSize
+    const data = new Float32Array((a.count + r.count) * size)
+    data.set((a.array as Float32Array).subarray(0, tiles * size), 0)
+    data.set(r.array as Float32Array, tiles * size)
+    data.set((a.array as Float32Array).subarray(tiles * size), (tiles + r.count) * size)
+    out.setAttribute(name, new BufferAttribute(data, size))
   }
+  out.addGroup(0, tiles + ridge.attributes.position.count, 0)
+  out.addGroup(tiles + ridge.attributes.position.count, shell.attributes.position.count - tiles, 1)
+  shell.dispose()
+  ridge.dispose()
+  return out
 }

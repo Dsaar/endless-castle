@@ -12,6 +12,7 @@ import { emitDoorAt } from '../../../state/doors'
 import { useProgressTrigger } from '../../useProgressTrigger'
 import DoorLightSpill from './DoorLightSpill'
 import { getSpillMaterial } from './doorSpillMaterial'
+import { NO_BATCH } from '../../../scene/batch/staticBatch'
 
 interface GateDoorsProps {
   /** Bottom center of the opening, on the post line. */
@@ -105,7 +106,7 @@ export default function GateDoors({ position, width, height, openAt }: GateDoors
   }, [])
 
   return (
-    <group ref={rootRef} position={[x, y, z]}>
+    <group ref={rootRef} position={[x, y, z]} userData={{ [NO_BATCH]: true }}>
       <WoodBeam position={[0, SILL / 2, 0]} size={[width, SILL, 0.24]} />
       <WoodBeam position={[0, height + HEAD_RAIL / 2, 0]} size={[width, HEAD_RAIL, 0.24]} />
       {/* Each leaf turns about its outer edge (its hinge). */}

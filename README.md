@@ -27,6 +27,7 @@ npm run lint     # oxlint
 | ------------ | --------------------------- | ------------------------------------------- |
 | Title screen | Click **Enter the castle**  | Enter with sound on: the audio starts on this click, and the wind and drone fade in |
 | Title screen | Click **Enter in silence**  | Enter with sound off (turn it on later with the HUD toggle) |
+| After entering | (none)                    | A loading screen (a thin bronze line under 無限城) fills while the textures are drawn and the first frames render, then fades out over the intro |
 | Title screen | Tab / Enter / Space         | Move between the buttons and choose one (the main button has focus on load) |
 | The Gate     | (none)                      | The intro plays by itself. Walking and looking unlock when the camera arrives. |
 | The Gate     | Walk toward the doors       | About 9 m out, the heavy doors swing open. Walk through the gate house and on into the castle. |
@@ -47,13 +48,13 @@ npm run lint     # oxlint
 | The Fall     | Walk off the end of the first Threshold | THE FALL plays by itself. Walking and looking are locked until you land: scrolling, keys, drags and swipes do nothing, and can't slow it. |
 | After the Fall | Walk back (S / scroll up) | You stop at the landing: the way back up is gone. |
 | Forking Hall / Crossroads | (arrive) | The walk stops just short of the middle of the hall, and three round buttons **← ● →** appear at the bottom of the screen |
-| Forking Hall / Crossroads | A / ←, or click **←** | Turn left: the camera swings round to the left doorway in 0.8 s, and you're carried a step into the turn |
-| Forking Hall / Crossroads | D / →, or click **→** | Turn right, the same way |
-| Forking Hall / Crossroads | W / ↑ / Space, a fresh scroll forward, or click **●** | Go straight on (the scroll that brought you to the middle doesn't count: scroll again) |
+| Forking Hall / Crossroads | A / ←, or click / tap **←** | Turn left: the camera swings round to the left doorway in 0.8 s, and you're carried a step into the turn |
+| Forking Hall / Crossroads | D / →, or click / tap **→** | Turn right, the same way |
+| Forking Hall / Crossroads | W / ↑ / Space, a fresh scroll forward, or click / tap **●** | Go straight on (the scroll that brought you to the middle doesn't count: scroll again) |
 | Forking Hall | After choosing | The doors of the two ways you didn't take slide shut. The way you came in stays open. |
 | Stairwell | (arrive) | You stop on the deck where the stairs split, and **↑ ↓** buttons appear |
-| Stairwell | E, or click **↑** | Take the flight up: you're carried across the deck to its foot, then walk (scroll / W) up it |
-| Stairwell | Q, or click **↓** | Take the flight down, the same way |
+| Stairwell | E, or click / tap **↑** | Take the flight up: you're carried across the deck to its foot, then walk (scroll / W) up it |
+| Stairwell | Q, or click / tap **↓** | Take the flight down, the same way |
 | At a fork | Walk back (S / scroll up) | The buttons go; walk back in to bring them back. After choosing, you can still walk back round the turn or down the stairs and out the way you came. |
 | Inverted Chamber | Walk in | A few steps in, the view rolls over in about 3 s and you walk on the ceiling among the furniture. Dragging still turns the view the way you drag. About 5.5 m before the far door it rolls back (faster if you're running), so you're upright at the door. Walking back out the way you came rolls you back too. |
 | Central Abyss | Walk the bridge, drag to look | One long bridge across the void. Look up, down and sideways at the towers. |
@@ -62,7 +63,9 @@ npm run lint     # oxlint
 | Room shift | (during it, about 2 s) | You can walk inside the room you're in, but not out of it until the new rooms have landed |
 | Castle (dev only) | **Dev → Special → inverted chamber** / **central abyss** | Rebuild the rooms ahead so the next one is that chamber, and teleport to 1.2 m before its door |
 | Castle (dev only) | **Dev → Special → biwa (room shift)** | Shift the rooms where you stand. **biwa events** counts biwa events and shows why the last one came; **camera roll** shows the Inverted Chamber's roll. |
-| Castle (dev only) | **Dev** panel, top right | Drag the sliders to tune fog density and bloom. Click the panel title to collapse it. |
+| Castle (dev only) | **Dev** panel, top right | Drag the sliders to tune fog density and bloom. Click the panel title to collapse it (it starts collapsed on screens under 640 px wide). |
+| Castle (dev only) | **Dev → Quality** | **level** shows the quality level the performance monitor chose, and how often it changed. **pin** fixes it at low, medium or high (the monitor then stops changing it). **Dev → World → batching** shows how many draw calls the static batching saved. |
+| Castle (dev only) | `?perf` in the URL | Shows r3f-perf's panel bottom left: FPS, draw calls, triangles, GPU and CPU time |
 | Hidden figures | Look at one: keep it near the middle of the view, within 60 m, for 1 s | Found: its circle fills, the **FOUND** card shows its number and name, it says its first line, and progress is saved |
 | Hidden figures | Click one (a press without dragging) | Finds it. If it is found already, its card shows again and it says its next line. Nothing behind a wall counts. |
 | After the sixth figure | (none) | The finale plays by itself: walking and looking are locked, every light turns red, a last line appears, and the screen fades back to the title |
@@ -107,7 +110,7 @@ The sound choice is saved, but nothing reads it yet. It will drive the audio in 
 
 After the title screen's `onEnter`, a full-screen React Three Fiber canvas mounts behind all UI (`z-index: 0`) and fades in over 1.8s (no fade with reduced motion).
 
-- **Renderer:** device pixel ratio clamped to `[1, 2]`, sRGB output, ACES filmic tone mapping. While the post-processing stack is mounted, `EffectComposer` turns the renderer's tone mapping off and ACES is applied by the `ToneMapping` effect instead, so it never runs twice. MSAA (4×) happens inside the composer, so the canvas itself has antialiasing off.
+- **Renderer:** device pixel ratio set by the quality level (at most 2; see *Performance, mobile and polish*), sRGB output, ACES filmic tone mapping. While the post-processing stack is mounted, `EffectComposer` turns the renderer's tone mapping off and ACES is applied by the `ToneMapping` effect instead, so it never runs twice. MSAA (4× at high quality) happens inside the composer, so the canvas itself has antialiasing off.
 - **Void:** the scene background and `FogExp2` both use the void color (density 0.035), so everything fades into black.
 - **Starfield:** 2000 tiny warm-white points (shoji cream) on a 600-unit sphere that follows the camera, so they always look infinitely far away. They ignore fog. Most are faint pinpricks and a few are brighter. Each one twinkles slowly with its own speed and phase, all computed in the shader.
 - **Dust and embers:** two layers of amber, additive particles in a box that follows the camera. Dust: 500 faint, slow motes that stay below the bloom threshold. Embers: 160 brighter sparks that rise faster, flicker and bloom. Rising, swaying and recycling (a mote that leaves the top of the box comes back in at the bottom) all happen in the vertex shader, and motes fade near the box walls so they never pop. The CPU only updates a few uniforms per frame.
@@ -135,7 +138,7 @@ Procedural pieces that the castle will be built from, in `src/scene/kit/`. Each 
 | `Lantern` | uniform scale | `kind` (`'hanging'` or `'standing'`), `cord`, `intensity`, `flicker`, `phase` | Emissive paper and a warm light (distance 6, decay 2) borrowed from the light pool (see **The endless castle**). A flickering lantern varies its light and paper glow together; `phase` keeps neighbours out of step. |
 | `Railing` | `[height, postWidth]` | `length` | Evenly spaced posts, a wide top rail and a lower rail; end posts rise above the rail with a cap |
 | `TatamiFloor` | `[width, depth]` | `glow` | Rounded to ~0.91 m half-mat cells. Mats follow the traditional rule (no point where four mats meet), with dark cloth borders on the long sides only. A 3 × 3 cell room gets the classic 4.5-mat pinwheel. |
-| `Roof` | `[width, rise, length]` | | A gabled temple roof: a concave profile with a small upturn at the eave tips, extruded along the ridge and then bent so the corners sweep up. Tiles on top, cedar underneath and on the gable ends, plus a ridge cap with end blocks. |
+| `Roof` | `[width, rise, length]` | | A gabled temple roof: a concave profile with a small upturn at the eave tips, extruded along the ridge and then bent so the corners sweep up. Tiles on top, cedar underneath and on the gable ends, plus a ridge cap with end blocks. One mesh with two material groups (the ridge shares the tiles' group): two draw calls. |
 | `HangingScroll` | `[width, height]` | | A vermilion silk mounting round a pale paper panel, a thin top rod and a heavier bottom roller, on a short cord. `position` is the hook. Faces +Z. |
 
 `TatamiFloor`'s `glow` makes the mats faintly self-lit (the Threshold's runner).
@@ -224,7 +227,7 @@ Scroll-driven walking along a path, in `src/scene/Player.tsx`.
   - Drag (mouse, a sideways swipe, or two fingers) turns the view, within ±60° yaw, +30° / −40° pitch.
   - While you walk and aren't dragging, the view eases back to center, settling in about 1 s.
   - On desktop (`hover: hover` and `pointer: fine`), the view also leans toward the mouse: at most 4° from center, slightly less vertically. It is held still during a drag and eases back when the mouse leaves the window.
-- **Reduced motion:** no head-bob and no mouse look-around. Walking and drag look work as usual.
+- **Reduced motion:** the head-bob is a gentle dip at 35% of its size, with no side-to-side sway and no head roll, and there is no mouse look-around. Walking and drag look work as usual.
 - **Performance:** no allocations in the frame loop. The store is written once per frame only while something is moving, and it stops when you're still. No React component subscribes to `progress` directly: the intro overlay uses `subscribe` and the dev panel uses `getState`.
 - **Dev panel:** a **Player** folder shows live progress, a speed graph and a footstep count.
 - Every feel number (speeds, smoothing, bob, look limits, sensitivities) is in `src/scene/player/tuning.ts`.
@@ -240,7 +243,7 @@ Scroll-driven walking along a path, in `src/scene/Player.tsx`.
 7. Without dragging, moving the mouse to a screen edge leans the view slightly that way.
 8. The footstep counter goes up about every 0.8 m (about 23 steps across the bridge).
 9. In DevTools device mode with touch: swiping up walks, a quick flick carries on a little, swiping down walks back, and a sideways swipe or two-finger drag looks around.
-10. With reduced motion turned on, the walk has no bob.
+10. With reduced motion turned on, the walk has only a faint up-and-down dip, and the horizon never tilts.
 
 ### The guide scroll
 
@@ -345,13 +348,13 @@ Every segment keeps its solid pieces inside its own length (end posts are pulled
 **The light pool** (`src/scene/lighting/`). A castle lined with lanterns would need dozens of point lights, and every time a segment mounted or unmounted, the change in light count would recompile every lit shader. Instead:
 
 - Lanterns (and the Gate's door spill and fill light) register **light sources** (`lightSources.ts`, `PooledLight.tsx`).
-- `LightPool.tsx` owns **10 point lights**, mounted once. Each frame it hands them to the sources nearest the camera; sources ahead win over sources behind.
-- A light fades out as its source nears the edge of the chosen set, so a hand-over is never visible.
+- `LightPool.tsx` owns **8 point lights**, mounted once. Each frame it hands them to the sources nearest the camera; sources ahead win over sources behind.
+- A light fades out as its source nears the edge of the chosen set, so a hand-over is never visible. Every lantern outside the 8 is emissive paper only.
 - Flicker is computed with the same function and phase as the lantern's paper (`kit/flicker.ts`), so they pulse together.
 
 The shader count stays flat while you walk (19–20 in the dev panel, plus the distant castle's 3, which compile when the canvas mounts).
 
-**Cost** (dev panel, whole frame including post-processing): about 120–150 draw calls on the walkways, galleries and corridors, up to about 195 in a long Tatami Room run (several short rooms mounted), and about 220 at the Gate, whose pieces aren't instanced. The distant castle adds 4 more everywhere.
+**Cost** (dev panel, whole frame including post-processing): about 120–150 draw calls on the walkways, galleries and corridors, up to about 195 in a long Tatami Room run (several short rooms mounted), and about 220 at the Gate, whose pieces aren't instanced. The distant castle adds 4 more everywhere. (Since step 17's static batching: about 30–90 in most rooms, about 120 at the busiest, and 55 at the Gate; see *Performance, mobile and polish*.)
 
 **Dev tools:**
 
@@ -568,7 +571,7 @@ Two rare rooms, and a castle that rearranges itself.
 
 - **The room.** 4.55 m wide and 4.46 m tall. Its walls read the same either way up: a tier of shoji at the floor, a beam, and a second tier hung from the ceiling. The floor is bare boards with battens across, like a board ceiling. The ceiling is a tatami floor, face down. Standing on it, upside down, are low tables with cushions either side, a floor lantern in each corner, a folding screen against one wall, and the vermilion scroll. Lanterns "hang" up from the floor. Outside, the roof hangs under the floor and piers rise from the top into the dark.
 - **The doorways.** At the floor tier, the middle two of four panels at each end are open. The ceiling tier is closed: a lit doorway to nowhere. Upside down, it is the real door that looks wrong, high up on the wall.
-- **The roll.** 2.2 m in, `InvertDirector` tweens `cameraFx.roll` (`state/cameraFx.ts`) from 0 to 180° over 3 s (`power2.inOut`). `Player` turns the whole body about a line halfway up the room, so upside down the eye sits 1.6 m below the ceiling, as if standing on it. 5.5 m before the far door it rolls back, timed so you are upright by the door even at a run (never faster than 1.2 s). Walking back out the entrance rolls back in half the time. A teleport snaps the roll.
+- **The roll.** 2.2 m in, `InvertDirector` tweens `cameraFx.roll` (`state/cameraFx.ts`) from 0 to 180° over 3 s (`power2.inOut`). `Player` turns the whole body about a line halfway up the room, so upside down the eye sits 1.6 m below the ceiling, as if standing on it. 5.5 m before the far door it rolls back, timed so you are upright by the door even at a run (never faster than 1.2 s). Walking back out the entrance rolls back in half the time. A teleport snaps the roll. With `prefers-reduced-motion` the camera never rolls: you stay on the floor, see the furniture standing upside down on the ceiling above you, and the subtitle reads *The room is furnished on its ceiling.* instead.
 - **Looking** while rolled works in the rolled frame (`Player` composes yaw/pitch, then the roll about the view, then the look), so a drag turns the view the way you drag. Head-bob and sway turn with the body.
 - The first time, the subtitle reads *The floor is above you.* / 床が頭上にある。
 - About 25 draw calls.
@@ -754,6 +757,57 @@ Every sound is made live with the Web Audio API: noise, oscillators, filters and
 9. **Dev → Audio** plays each sound on its own. Doors and the crackle come from the front right.
 10. Click **Enter in silence** instead: nothing plays until you turn sound on in the HUD.
 
+### Performance, mobile and polish
+
+**Adaptive quality** (`state/useQualityStore.ts`, `scene/AdaptiveQuality.tsx`). drei's `PerformanceMonitor` watches the frame rate (10 samples of 250 ms per verdict, starting 4 s after the canvas mounts so shader compiles don't count). When most samples are under 48 fps (60 on a screen over 100 Hz) it lowers the quality level; when most reach 58 (100) it raises it again. After the level has gone back and forth three times it stays at the lower of the two levels it was swinging between. (The store counts these reversals itself: drei's own `flipflops` counts every verdict, so a fast device that keeps "inclining" at high would wrongly fall back to low.) A level pinned in the dev panel never changes. Phones and tablets (coarse pointer, no hover) start at medium, everything else at high.
+
+| Level | Pixel ratio (at most) | Bloom resolution | Bloom mip levels | MSAA | Particles drawn |
+| ----- | --------------------- | ---------------- | ---------------- | ---- | --------------- |
+| high | 2 | full (luminance pass), mip chain from ½ | 8 | 4× | all |
+| medium | 1.5 | ¾ | 7 | 2× | 65% |
+| low | 1 | ½ | 6 | off | 35% |
+
+Nothing is rebuilt when the level changes. The canvas's pixel ratio is set with `setDpr`. Bloom's luminance pass and mip chain are resized on the live effect (`scaleBloom` in `PostEffects.tsx`), and MSAA is set on the live composer. The dust, embers, stars and the Fall's streaks draw only a share of their points (`useParticleShare`: a smaller draw range or instance count; their seeds are random, so the share is an even sample).
+
+**Lights.** The light pool now holds **8** point lights (it was 10): the sources nearest the camera, ahead before behind. Every other lantern is emissive paper only. The count is fixed, so shaders still compile once.
+
+**Fewer draw calls.**
+
+- **Static batching** (`scene/batch/`). Each segment mounts inside a `StaticBatchGroup`. Once its children have mounted (at an idle moment, within 0.4 s), `batchStatic` merges every static kit mesh in the segment into one mesh per material, in the segment's own frame, and hides the originals. Small instanced pieces (under 8000 vertices in all) are copied out instance by instance. Large instanced sets (the walkway's planks) stay instanced. Lantern paper, transparent and vertex-colored materials are left alone. Anything that moves is opted out with `userData={{ [NO_BATCH]: true }}`: the Gate's doors, the Hall's doors, the Tatami Room's sliding doors and the floating pavilions. Dynamic instance buffers (the Fall's collapsing deck) and un-culled meshes are skipped automatically. A room shift still works, because it moves the segment's wrapper groups, and the merged meshes move with them. The figures' line-of-sight check sees the merged walls (`traverseVisible` skips the hidden originals). Merging takes about 1–4 ms per segment.
+- **Roofs** draw in 2 calls instead of 3: the ridge cap is spliced into the tile group of the shell (`roofGeometry.ts`).
+- Measure it in dev with r3f-perf: open `/?perf` for its panel (FPS, draw calls, triangles, GPU and CPU time). **Dev → World → renderer** shows whole-frame calls, and **batching** shows how many calls the batching saved.
+
+**Measured** (dev build, headless Chrome on an Apple M1, `?seed=7`, the Gate after the intro and then 8 rooms, a few seconds each; whole-frame draw calls including post-processing):
+
+| Run | Quality | Mean FPS | Worst room FPS | Mean draw calls | Most draw calls | Gate draw calls |
+| --- | ------- | -------- | -------------- | --------------- | --------------- | --------------- |
+| **Before**, 1440 × 900 @2× | (fixed, dpr 2) | 57.0 | 33.5 (the Fall) | 92.8 | 182 | 182 |
+| **After**, 1440 × 900 @2× | high | 61.1 | 37.3 (the Fall) | 60.1 | 121 | 55 |
+| After, 1440 × 900 @2× | medium (pinned) | 76.1 | 37.0 (the Fall) | 60.0 | 122 | 55 |
+| After, 1440 × 900 @2× | low (pinned) | 206.8 | 178.1 (the Fall) | 60.7 | 119 | 55 |
+| **Before**, phone 375 × 812 @3× | (fixed, dpr 2) | 195.7 | 145.3 (the Fall) | 83.8 | 176 | 176 |
+| **After**, phone 375 × 812 @3× | medium → high (monitor) | 202.5 | 152.2 | 47.2 | 112 | 47 |
+
+Draw calls fall by about a third on average and by 70% at the Gate (182 → 55); the busiest frame drops from 182 to about 120. At high quality on a 2880 × 1800 canvas the M1 is limited by pixels, not draw calls, so FPS barely moves there; medium (dpr 1.5) and low (dpr 1, half-resolution bloom, no MSAA) are where the frame rate is won, and that is what the monitor reaches for on a slower device. The Fall is the heaviest scene at every level. Headless Chrome runs uncapped, so these FPS figures are for comparison only; a real 60 Hz screen caps them at 60. (In that uncapped mode a level change can stall for up to about 1.4 s while the GPU drains its queue; with vsync on it costs one frame.)
+
+**Loading screen** (`ui/LoadingScreen.tsx`, `scene/preload.ts`, `scene/SceneReady.tsx`, `state/useLoadingStore.ts`). After the title screen fades to black, a loading screen in the title's style shows 無限城 faintly above a thin bronze progress line with a lantern-bright head, and a tiny label. First `prepareCastle` draws every canvas texture (cedar, tatami, washi, roof tiles, the six silhouettes and their eyes, the glow) and builds the shared materials and lantern shapes, one per frame, so the line moves (**Preparing the castle**, up to 85%). Then the castle mounts underneath and the line finishes when it has drawn its first 3 frames (**Lighting the lanterns**). The screen fades out over 0.9 s, and only then does the intro dolly start. Entering again after the finale loads again (the textures are cached, so it's quick).
+
+**Mobile.** Swipe up or down to walk, swipe sideways (or drag with two fingers) to look, and tap the round buttons at a fork. At 375 × 812 nothing overlaps or scrolls sideways. The fork buttons are 48 × 48 px. On touch screens the fork buttons don't show keyboard keys, and the intro hint says **Swipe up to enter**. The dev panel starts collapsed on screens under 640 px wide.
+
+**Reduced motion** (`prefers-reduced-motion`). The head-bob is a gentle dip at 35% of its size, with no sway and no head roll. The Inverted Chamber never rolls the camera (you stay on the floor and look up at the furniture on the ceiling). Everything else stays as before: no shake, no Fall wobble or FOV kick, a still and smaller presence warp, instant fades.
+
+**Page metadata** (`index.html`, `public/`). The title is *The Endless Castle*, with a meta description, Open Graph and Twitter card tags (`og-image.png`: the title screen at 1200 × 630), a new favicon (the vermilion brush circle on the void, in palette colors) and an Apple touch icon. `theme-color` is set to the void color from the palette at startup. `og:image` is a relative path for now: make it absolute (and add `og:url`) when the site gets a domain in step 18.
+
+**How to test:**
+
+1. `npm run dev`, then click **Enter the castle**. After the title fades, the loading screen's line fills and fades out, and the intro dolly starts once it has gone. Throttle the CPU in DevTools (Performance → CPU 6× slowdown) to watch the line move in steps.
+2. Open `/?perf`: r3f-perf's panel is bottom left. Walk through a few rooms; draw calls stay around 30–90.
+3. **Dev → Quality → level** reads *high* on a laptop. Throttle the CPU or GPU and walk: within a few seconds it drops to *medium* or *low*, and the view gets slightly softer with fewer embers. **pin → low / medium / high** shows each level directly.
+4. **Dev → World → batching** shows how many rooms are batched and the calls saved (for example "4 rooms: 54 → 12 calls"). Doors still slide, pavilions still bob, the Fall's deck still collapses, and a room shift still moves whole rooms.
+5. In DevTools device mode at 375 × 812 with touch: swipe up to walk, swipe sideways to look, and tap the buttons at a Forking Hall or Stairwell. The intro hint says *Swipe up to enter*, and the buttons have no key letters under them.
+6. Turn on reduced motion (macOS: Accessibility → Display → Reduce motion; or DevTools → Rendering → Emulate prefers-reduced-motion) and reload. The walk has only a faint dip and the horizon never tilts. **Dev → Special → inverted chamber**: you stay upright and the subtitle reads *The room is furnished on its ceiling.*
+7. The tab shows the brush-circle icon and *The Endless Castle*. `npm run build && npm run preview`: no Dev panel, no r3f-perf, and the loading screen works the same.
+
 ### Kit dev view (`?kit`)
 
 Open <http://localhost:5173/?kit> in `npm run dev` to skip the title screen and see every piece in a row along X, each under its own hanging lantern (lit through a `LightPool`), with OrbitControls, the usual fog, stars and post-processing, and the Dev panel. The buttons at the bottom (or ← →) glide the camera between pieces with GSAP. `?kit&focus=3` opens on the fourth piece. Like the Dev panel, the view only exists in dev builds and isn't in the production bundle.
@@ -771,13 +825,17 @@ Open <http://localhost:5173/?kit> in `npm run dev` to skip the title screen and 
 ## Project structure
 
 ```
-index.html              Google Fonts, root element
+index.html              Title, description, Open Graph / Twitter tags, icons, Google Fonts, root element
+public/
+  favicon.svg           The vermilion brush circle on the void (palette colors)
+  apple-touch-icon.png  The same at 180 px
+  og-image.png          Link preview: the title screen at 1200 × 630
 src/
   main.tsx              Entry point; applies the palette to CSS variables
-  App.tsx               Shows the title screen, then the 3D canvas, intro overlay, HUD, guide and finale (+ dev panel in dev); entering resets the session; ?kit opens the kit view
+  App.tsx               Shows the title screen, then the loading screen (the castle mounts under it once its textures are drawn), then the 3D canvas, intro overlay, HUD, guide and finale (+ dev panel in dev); entering resets the session; ?kit opens the kit view
   index.css             Global styles, font variables, .kanji and .label classes
   lib/
-    palette.ts          The only source of colors (also exposed as --color-* CSS variables)
+    palette.ts          The only source of colors (also exposed as --color-* CSS variables, and the theme-color meta tag)
     color.ts            Blends of two palette colors (three Color or CSS string)
     random.ts           Seeded PRNG (mulberry32), seed hashing, and range / pick / weighted-pick helpers
     math.ts             clamp, smoothstep, damp, smoothDamp (critically damped spring)
@@ -793,6 +851,8 @@ src/
     footsteps.ts        Footstep events (onFootstep / emitFootstep), for audio
     doors.ts            Door events (onDoor / emitDoor / emitDoorAt): shoji sliding open or shut, the Gate swinging open, with the doorway's world position
     useAtmosphereStore.ts  Fog and bloom values (+ defaults), written by the dev panel
+    useQualityStore.ts  Quality level (low / medium / high) and its presets: pixel ratio, bloom resolution and levels, MSAA, particle share
+    useLoadingStore.ts  The loading screen's stage (textures / scene / done) and progress
     useFallStore.ts     The Fall's phase (idle / falling / done) and where the player stands on the deck
     useForkStore.ts     Forks: the one you're waiting at, the way being taken, the ways chosen; choose()
     scriptedWalk.ts     A stretch of walk carried out for the player (the turn at a fork), read by Player
@@ -807,7 +867,9 @@ src/
     Smoke.tsx           Drifting smoke background
     Smoke.css
     DevPanel.tsx        leva panel: fog and bloom, player monitors, world (seed, renderer stats, distant castle stats, room, area, next kind, skip), guide, Figures (found, mounted, always appear, go to next hidden, find next, reset), Signs (presence, events, force presence, ripple, gutter a lantern), HUD subtitle / sound buttons, Special (inverted chamber, central abyss, biwa, roll) (dev builds only)
-    IntroOverlay.tsx    "You have been summoned." and the "Scroll to enter" hint, after the intro; fades once you walk
+    IntroOverlay.tsx    "You have been summoned." and the "Scroll to enter" hint ("Swipe up to enter" on touch screens), after the intro; fades once you walk
+    LoadingScreen.tsx   Between the title and the castle: 無限城, a thin progress line, a label; runs prepareCastle, fades out when the first frames have drawn
+    LoadingScreen.css
     IntroOverlay.css
     GuideScroll.tsx     The guide: hanging scroll, unroll / roll-up timeline, tabs, focus trap, Esc
     GuideScroll.css     Parchment, rollers, brass caps, stamps, tab content
@@ -826,7 +888,7 @@ src/
       Equalizer.tsx     The five bars on the sound toggle
       SubtitleLine.tsx  Lower center: English and Japanese subtitle lines
       FoundCard.tsx     Center: FOUND, the figure's number in a vermilion circle, its name and kanji (crossfades)
-      ForkChoice.tsx    Bottom center at a fork: ← ● → or ↑ ↓ round buttons with their keys
+      ForkChoice.tsx    Bottom center at a fork: ← ● → or ↑ ↓ round buttons with their keys (keys hidden on touch screens)
     guide/
       content.ts        Every word in the guide: tabs, lore, areas, key bindings, omens
       CastlePanel.tsx   The Castle tab
@@ -837,12 +899,19 @@ src/
     KitOverlay.tsx      Kit view overlay: heading, controls hint, piece buttons, ← → keys
     KitOverlay.css
   scene/                3D components (R3F)
-    CastleCanvas.tsx    The <Canvas>: renderer settings, camera, light pool, backdrop, distant castle, world generator (seeded), player, directors
+    CastleCanvas.tsx    The <Canvas>: renderer settings, camera, adaptive quality, light pool, backdrop, distant castle, world generator (seeded), player, directors
     CastleCanvas.css    Full-screen layer behind the UI, fade-in
     Atmosphere.tsx      Void background and FogExp2
     Starfield.tsx       Twinkling star sphere (shader points)
     DriftingMotes.tsx   Rising, self-recycling particles (used for dust and embers)
-    PostEffects.tsx     Presence warp, bloom, the finale's red grade, tone mapping, presence grade, vignette (closes in during the Fall and with a presence), grain
+    PostEffects.tsx     Presence warp, bloom, the finale's red grade, tone mapping, presence grade, vignette (closes in during the Fall and with a presence), grain; bloom resolution, levels and MSAA follow the quality level
+    AdaptiveQuality.tsx drei's PerformanceMonitor → the quality level; sets the canvas's pixel ratio
+    useParticleShare.ts How many of a particle layer's points the quality level draws (draw range / instance count)
+    preload.ts          prepareCastle(): draws every canvas texture and builds the shared materials, one per frame, for the loading screen
+    SceneReady.tsx      Tells the loading screen when the canvas has drawn its first frames
+    batch/
+      staticBatch.ts    batchStatic(): merges a subtree's static kit meshes into one mesh per material and hides the originals; NO_BATCH opts a subtree out
+      StaticBatchGroup.tsx  A group that batches its children once they have mounted (at an idle moment); used for every segment
     signs/              The signs: a hidden figure's presence, and lanterns guttering
       PresenceDirector.tsx  The nearest unfound figure → presence level (ramps, resets when found), heartbeat, GSAP ripples, events
       presenceFx.ts     The presence right now (level, figure, bpm, pulse, ripple), read by the post effects; dev requests
@@ -884,11 +953,11 @@ src/
       walkPath.ts       WalkPath: what the player walks along (a point for any distance)
     lighting/
       lightSources.ts   Registry of warm light sources (position, intensity, reach, flicker)
-      LightPool.tsx     10 point lights handed to the nearest sources each frame, with fades; dims a guttering lantern; amber to vermilion in the finale
+      LightPool.tsx     8 point lights handed to the nearest sources each frame, with fades; dims a guttering lantern; amber to vermilion in the finale
       PooledLight.tsx   Registers one source at its world position (instead of <pointLight>); follows its segment in a room shift; can hand its source out (sourceRef)
     AudioListenerBinding.tsx  Hands the camera to the sound engine, so panned sounds are placed around it
-    RenderStats.tsx     Dev: draw calls, triangles and shader programs per frame
-    frameStats.ts       Where RenderStats (and the distant castle) leave their numbers for the dev panel
+    RenderStats.tsx     Dev: draw calls, triangles and shader programs per frame (resets before the frame and reads after it, like r3f-perf)
+    frameStats.ts       Where RenderStats, the distant castle and the static batching leave their numbers for the dev panel
     Pagoda.tsx          Distant multi-story pagoda with lit window grids
     flaredRoof.ts       Square hip roof with concave slopes and swept-up corners (pagodas, distant castle)
     distantHaze.ts      Thinner fog + low fog bank for far scenery (material patch)
@@ -926,15 +995,15 @@ src/
       tatamiLayout.ts   Traditional tatami layout search (no four-corner meetings)
       TatamiFloor.tsx   Tatami mats with dark borders
       Roof.tsx          Curved, extruded temple roof with upturned corners
-      roofGeometry.ts   The roof's geometry builder, shared by Roof and RoofInstances
-      RoofInstances.tsx Identical roofs in three draw calls (any pitch, e.g. upside down)
+      roofGeometry.ts   The roof's geometry builder (shell and ridge in one geometry), shared by Roof and RoofInstances
+      RoofInstances.tsx Identical roofs in two draw calls (any pitch, e.g. upside down)
   world/                Level generation
     segment.ts          Segment, SegmentDefinition, SegmentPlan, ForkSpec and BranchPlan types; placeSegment, straightPlan, toWorld, turnPoint
     figures.ts          The six hidden figures: id, number, name, kanji, area, pose, three lines (names and lines are TODO placeholders); the finale's line
     WorldGenerator.ts   Seeded generator: keeps 3+ ahead / 1 behind, stops at forks (resolveFork), Crossroads previews, the junction schedule, forgets old ones; rebuildAhead (room shifts), segmentAt, holdEnd
     WorldPath.ts        Every segment's path joined into one walk, by distance; sealBefore() closes it behind the Fall
     World.tsx           Mounts the window of segments (and Crossroads previews, and rooms leaving in a shift); updates walkable bounds (held during a shift) and the world store
-    SegmentView.tsx     One segment's component (and any hidden figure) in a group at its start transform, inside wrappers that play a room shift's move
+    SegmentView.tsx     One segment's component (batched, in a StaticBatchGroup) and any hidden figure, in a group at its start transform, inside wrappers that play a room shift's move
     spawns/             Where the hidden figures stand
       spots.ts          Each area's hiding place from the room's params; the spawn roll
       tuning.ts         Spawn chance per area, and the dev override
@@ -1025,5 +1094,5 @@ Style rules, palette and conventions are in [CLAUDE.md](CLAUDE.md).
 - [x] 14. The hidden figures
 - [x] 15. Signs and presence
 - [x] 16. Audio
-- [ ] 17. Mobile, performance and polish
+- [x] 17. Mobile, performance and polish
 - [ ] 18. Deploy

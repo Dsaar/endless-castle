@@ -26,6 +26,8 @@ export function applyPaletteToCss(root: HTMLElement = document.documentElement) 
   for (const [key, value] of Object.entries(palette)) {
     root.style.setProperty(`--color-${toKebab(key)}`, value)
   }
+  // The browser's own chrome (mobile address bar, tab strip) in the void color.
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', palette.void)
 }
 
 function toKebab(s: string) {

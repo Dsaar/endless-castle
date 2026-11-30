@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Leva, button, levaStore, monitor, useControls } from 'leva'
 import { audioEngine } from '../audio/AudioEngine'
 import { getLiveFigures } from '../scene/figures/liveFigures'
-import { distantCastleStats, frameStats } from '../scene/frameStats'
+import { batchStats, distantCastleStats, frameStats } from '../scene/frameStats'
 import { requestGutter } from '../scene/signs/lanternGutter'
 import { forcePresence, presenceFx, requestRipple } from '../scene/signs/presenceFx'
 import { emitBiwa, onBiwa } from '../state/biwa'
@@ -13,6 +13,7 @@ import { onSign, type SignEvent, type SignKind } from '../state/signs'
 import { ATMOSPHERE_DEFAULTS, useAtmosphereStore } from '../state/useAtmosphereStore'
 import { useFigureStore } from '../state/useFigureStore'
 import { useGameStore } from '../state/useGameStore'
+import { QUALITY_PRESETS, useQualityStore, type QualityLevel } from '../state/useQualityStore'
 import { usePlayerStore } from '../state/usePlayerStore'
 import { useShiftStore } from '../state/useShiftStore'
 import { useSubtitleStore } from '../state/useSubtitleStore'
@@ -26,6 +27,14 @@ const readSpeed = () => usePlayerStore.getState().speed
 let footstepCount = 0
 const readFootsteps = () => footstepCount
 const readCalls = () => `${frameStats.calls} calls, ${(frameStats.triangles / 1000).toFixed(0)}k tris, ${frameStats.programs} shaders`
+const readBatch = () => {
+  const b = batchStats
+  return `${b.groups} rooms: ${b.before} → ${b.after} calls (last ${b.lastMs.toFixed(1)} ms)`
+}
+const readQuality = () => {
+  const q = useQualityStore.getState()
+  return `${QUALITY_PRESETS[q.level].name}${q.settled ? ' (settled)' : ''}, ${q.changes} changes, dpr ${frameStats.dpr} of ${window.devicePixelRatio}`
+}
 const readDistant = () => {
   const d = distantCastleStats
   return `${d.pieces} pieces (${d.near} near, ${d.queued} queued), ${d.ms.toFixed(2)} ms (peak ${d.peakMs.toFixed(2)})`
@@ -193,6 +202,7 @@ export default function DevPanel() {
   useControls('World', {
     seed: monitor(readSeed, { interval: 500 }),
     renderer: monitor(readCalls, { interval: 250 }),
+    batching: monitor(readBatch, { interval: 500 }),
     'distant castle': monitor(readDistant, { interval: 250 }),
     room: monitor(readRoom, { interval: 100 }),
     area: monitor(readArea, { interval: 100 }),
@@ -279,6 +289,18 @@ export default function DevPanel() {
     'fall (sound only)': button(() => audioEngine.fallStart()),
   })
 
+  useControls('Quality', {
+    level: monitor(readQuality, { interval: 500 }),
+    // Pinning a level stops the performance monitor from changing it.
+    pin: {
+      options: { auto: -1, low: 0, medium: 1, high: 2 },
+      value: -1,
+      onChange: (v: number) => {
+        if (v >= 0) useQualityStore.getState().setLevel(v as QualityLevel)
+      },
+    },
+  })
+
   useControls('HUD', {
     'show subtitle': button(() => {
       const [en, ja, duration] = SAMPLE_SUBTITLES[subtitleIndex++ % SAMPLE_SUBTITLES.length]
@@ -290,5 +312,6 @@ export default function DevPanel() {
     }),
   })
 
-  return <Leva titleBar={{ title: 'Dev' }} />
+  // Collapsed on phones, where it would cover the view (and swallow swipes).
+  return <Leva titleBar={{ title: 'Dev' }} collapsed={window.innerWidth < 640} />
 }

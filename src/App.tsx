@@ -3,10 +3,12 @@ import AudioDirector from './audio/AudioDirector'
 import CastleCanvas from './scene/CastleCanvas'
 import { resetSession } from './state/session'
 import { useGameStore } from './state/useGameStore'
+import { useLoadingStore } from './state/useLoadingStore'
 import FinaleOverlay from './ui/FinaleOverlay'
 import GuideScroll from './ui/GuideScroll'
 import HUD from './ui/HUD'
 import IntroOverlay from './ui/IntroOverlay'
+import LoadingScreen from './ui/LoadingScreen'
 import TitleScreen from './ui/TitleScreen'
 
 const AUTHOR = 'Dsaar'
@@ -29,6 +31,8 @@ function enterCastle() {
 
 export default function App() {
   const entered = useGameStore((s) => s.entered)
+  // The castle mounts once its textures are drawn, under the loading screen.
+  const texturesReady = useLoadingStore((s) => s.stage !== 'textures')
 
   if (KitView) {
     return (
@@ -44,12 +48,17 @@ export default function App() {
 
   return (
     <>
-      <CastleCanvas />
-      <AudioDirector />
-      <IntroOverlay />
-      <HUD />
-      <GuideScroll />
-      <FinaleOverlay />
+      {texturesReady && (
+        <>
+          <CastleCanvas />
+          <AudioDirector />
+          <IntroOverlay />
+          <HUD />
+          <GuideScroll />
+          <FinaleOverlay />
+        </>
+      )}
+      <LoadingScreen />
       {DevPanel && (
         <Suspense fallback={null}>
           <DevPanel />

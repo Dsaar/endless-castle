@@ -1,8 +1,9 @@
-import { useMemo, useRef } from 'react'
+import { useCallback, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { AdditiveBlending, Color, type Points, type ShaderMaterial } from 'three'
 import { palette } from '../lib/palette'
 import { createRandom } from '../lib/random'
+import { useParticleShare } from './useParticleShare'
 
 const COUNT = 2000
 const RADIUS = 600
@@ -44,6 +45,7 @@ const fragmentShader = /* glsl */ `
 /**
  * ~2000 tiny warm-white points on a huge sphere centred on the camera, so they read as
  * infinitely far away. Unaffected by fog; the twinkle runs entirely in the shader.
+ * Lower quality levels draw only a share of them (`useParticleShare`).
  */
 export default function Starfield() {
   const pointsRef = useRef<Points>(null)
@@ -72,6 +74,11 @@ export default function Starfield() {
     }
     return { positions, phases, sizes, brightness }
   }, [])
+
+  useParticleShare(
+    COUNT,
+    useCallback((n: number) => pointsRef.current?.geometry.setDrawRange(0, n), []),
+  )
 
   const uniforms = useMemo(
     () => ({

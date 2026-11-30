@@ -8,6 +8,7 @@ import { useFallStore } from './useFallStore'
 import { useFigureStore } from './useFigureStore'
 import { useForkStore } from './useForkStore'
 import { useGameStore } from './useGameStore'
+import { useLoadingStore } from './useLoadingStore'
 import { usePlayerStore } from './usePlayerStore'
 import { useShiftStore } from './useShiftStore'
 import { useSubtitleStore } from './useSubtitleStore'
@@ -21,7 +22,7 @@ import { useWorldStore } from './useWorldStore'
  */
 export function resetSession() {
   const { soundEnabled } = useGameStore.getState()
-  for (const store of [useGameStore, usePlayerStore, useWorldStore, useFallStore, useForkStore, useShiftStore] as const) {
+  for (const store of [useGameStore, useLoadingStore, usePlayerStore, useWorldStore, useFallStore, useForkStore, useShiftStore] as const) {
     // Each store's own initial state, actions included.
     ;(store.setState as (state: unknown, replace: true) => void)(store.getInitialState(), true)
   }
