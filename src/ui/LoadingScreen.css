@@ -70,6 +70,28 @@
   opacity: 0.5;
 }
 
+/* Shown only if the castle chunk fails to load. */
+.loading-screen__retry {
+  position: relative;
+  margin-top: 0.6rem;
+  padding: 0.75rem 1.75rem;
+  border: 1px solid var(--ls-bronze);
+  background: transparent;
+  color: var(--color-ui-text);
+  font-family: var(--font-latin);
+  cursor: pointer;
+  transition:
+    border-color 0.4s ease,
+    background-color 0.4s ease;
+}
+
+.loading-screen__retry:hover,
+.loading-screen__retry:focus-visible {
+  outline: none;
+  border-color: var(--color-lantern);
+  background-color: color-mix(in srgb, var(--color-lantern) 5%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .loading-screen__fill {
     transition: none;

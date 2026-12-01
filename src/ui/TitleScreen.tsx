@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { audioEngine } from '../audio/AudioEngine'
+import { prefetchCastle } from '../scene/loadCastle'
 import { useGameStore } from '../state/useGameStore'
 import InkEmblem from './InkEmblem'
 import Smoke from './Smoke'
@@ -30,6 +31,13 @@ export default function TitleScreen({ onEnter, author, onCredits }: TitleScreenP
     onEnterRef.current = onEnter
   }, [onEnter])
 
+  // Fetch the castle chunk (three and the whole scene) once the title has faded in, so the
+  // download doesn't compete with the intro and entering is usually instant.
+  useEffect(() => {
+    const timer = setTimeout(prefetchCastle, FADE_IN * 1000)
+    return () => clearTimeout(timer)
+  }, [])
+
   // Intro: everything fades in over 2s while the brush stroke paints itself.
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -53,6 +61,7 @@ export default function TitleScreen({ onEnter, author, onCredits }: TitleScreenP
   const enter = (sound: boolean) => {
     if (leaving) return
     setLeaving(true)
+    prefetchCastle() // Entered before the prefetch began: start now, during the fade.
     setSoundEnabled(sound)
     // Browsers only let sound start from a click: make and resume the audio context now.
     audioEngine.setEnabled(sound)

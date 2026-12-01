@@ -1,4 +1,5 @@
-import { Vector3, type Camera } from 'three'
+import type { Camera } from 'three'
+import { transformPoint } from '../lib/math'
 import type { DoorEvent } from '../state/doors'
 import type { Footstep } from '../state/footsteps'
 import { Ambience } from './Ambience'
@@ -33,7 +34,9 @@ interface Graph {
 }
 
 const OPEN = 20000
-const scratch = new Vector3()
+// Plain arithmetic, not a three Vector3: the title screen loads this module, and three lives
+// in the castle chunk that only loads once you enter.
+const scratch: [number, number, number] = [0, 0, 0]
 
 /**
  * The castle's sound, all synthesized live with the Web Audio API: no audio files.
@@ -175,17 +178,20 @@ export class AudioEngine {
 
   /** Dev: the world point `right` m to the right and `ahead` m in front of the camera (or the origin). */
   worldAround(right: number, ahead: number): [number, number, number] {
-    scratch.set(right, 0, -ahead)
-    if (this.camera) this.camera.localToWorld(scratch)
-    return [scratch.x, scratch.y, scratch.z]
+    if (!this.camera) return [right, 0, -ahead]
+    this.camera.updateWorldMatrix(true, false)
+    return transformPoint(this.camera.matrixWorld.elements, right, 0, -ahead, [0, 0, 0])
   }
 
   /** A panner at world point (x, y, z), placed in the camera's space now, into the mix. */
   private place(v: Voices, x: number, y: number, z: number, wet: number) {
-    scratch.set(x, y, z)
-    if (this.camera) scratch.applyMatrix4(this.camera.matrixWorldInverse)
-    else scratch.set(0, 0, -3)
-    const p = panner(v, scratch.x, scratch.y, scratch.z)
+    if (this.camera) transformPoint(this.camera.matrixWorldInverse.elements, x, y, z, scratch)
+    else {
+      scratch[0] = 0
+      scratch[1] = 0
+      scratch[2] = -3
+    }
+    const p = panner(v, scratch[0], scratch[1], scratch[2])
     toMix(v, p, wet)
     return p
   }

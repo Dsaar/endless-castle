@@ -48,3 +48,17 @@ export function smoothDamp(spring: Spring, target: number, smoothTime: number, m
   spring.value = value
   spring.velocity = velocity
 }
+
+/**
+ * Transforms the point (x, y, z) by a column-major 4×4 matrix (three's `Matrix4.elements`)
+ * into `out`, with the perspective divide: the same result as `Vector3.applyMatrix4`. Plain
+ * arithmetic, so modules in the main chunk (audio, events) can place points without importing
+ * three, which lives in the lazily loaded castle chunk.
+ */
+export function transformPoint(m: ArrayLike<number>, x: number, y: number, z: number, out: [number, number, number]) {
+  const w = 1 / (m[3] * x + m[7] * y + m[11] * z + m[15])
+  out[0] = (m[0] * x + m[4] * y + m[8] * z + m[12]) * w
+  out[1] = (m[1] * x + m[5] * y + m[9] * z + m[13]) * w
+  out[2] = (m[2] * x + m[6] * y + m[10] * z + m[14]) * w
+  return out
+}

@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 import AudioDirector from './audio/AudioDirector'
-import CastleCanvas from './scene/CastleCanvas'
+import { loadCastle } from './scene/loadCastle'
 import { resetSession } from './state/session'
 import { useGameStore } from './state/useGameStore'
 import { useLoadingStore } from './state/useLoadingStore'
@@ -12,6 +12,10 @@ import LoadingScreen from './ui/LoadingScreen'
 import TitleScreen from './ui/TitleScreen'
 
 const AUTHOR = 'Dsaar'
+
+// The 3D scene lives in its own chunk, loaded on entering (`scene/loadCastle.ts`). By the time
+// this renders, the loading screen has already awaited that chunk, so it resolves at once.
+const CastleCanvas = lazy(() => loadCastle().then((m) => ({ default: m.CastleCanvas })))
 
 // `import.meta.env.DEV` is replaced with `false` in production builds, so this import
 // (and leva with it) is dropped from the bundle.
@@ -50,7 +54,9 @@ export default function App() {
     <>
       {texturesReady && (
         <>
-          <CastleCanvas />
+          <Suspense fallback={null}>
+            <CastleCanvas />
+          </Suspense>
           <AudioDirector />
           <IntroOverlay />
           <HUD />

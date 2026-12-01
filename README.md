@@ -2,6 +2,8 @@
 
 A first-person, scroll-driven walk through an endless, impossible Japanese castle floating in a black void, where you hunt for six hidden figures.
 
+**Play it:** _live URL to be added after the first Vercel deploy_
+
 ## Tech stack
 
 - **React 19 + TypeScript**, built with **Vite**
@@ -19,17 +21,22 @@ npm install
 npm run dev      # dev server at http://localhost:5173
 npm run build    # typecheck and production build
 npm run lint     # oxlint
+npm run preview  # serve the production build at http://localhost:4173
 ```
 
-## Controls (so far)
+Needs Node 20.19+ or 22.12+ (Vite 8). Deploying is covered in [Deploying to Vercel](#deploying-to-vercel).
+
+## Controls
 
 | Where        | Input                       | Action                                      |
 | ------------ | --------------------------- | ------------------------------------------- |
 | Title screen | Click **Enter the castle**  | Enter with sound on: the audio starts on this click, and the wind and drone fade in |
 | Title screen | Click **Enter in silence**  | Enter with sound off (turn it on later with the HUD toggle) |
-| After entering | (none)                    | A loading screen (a thin bronze line under 無限城) fills while the textures are drawn and the first frames render, then fades out over the intro |
 | Title screen | Tab / Enter / Space         | Move between the buttons and choose one (the main button has focus on load) |
+| After entering | (none)                    | A loading screen (a thin bronze line under 無限城) fills while the textures are drawn and the first frames render, then fades out over the intro |
+| Loading screen | **Try again** (only if the castle can't be downloaded) | Reload the page and enter again |
 | The Gate     | (none)                      | The intro plays by itself. Walking and looking unlock when the camera arrives. |
+| The Gate     | First scroll (or W / ↑ / Space / swipe) | Opens the guide scroll instead of walking. Happens once. |
 | The Gate     | Walk toward the doors       | About 9 m out, the heavy doors swing open. Walk through the gate house and on into the castle. |
 | Walking      | Mouse wheel / trackpad scroll | Walk forward (down) or back (up). Scroll faster to run, up to a top speed. |
 | Walking      | W / S, ↑ / ↓ (hold)         | Walk forward / back at a steady pace |
@@ -38,7 +45,6 @@ npm run lint     # oxlint
 | Looking      | Mouse drag                  | Look around (drag the world: drag right to turn left). Limited to ±60° sideways, 30° up, 40° down. |
 | Looking      | Touch: swipe sideways, or two-finger drag | Look around. A one-finger swipe picks walk or look by its first direction. |
 | Looking      | Move the mouse (desktop)    | The view leans up to 4° toward the pointer |
-| The Gate     | First scroll (or W / ↑ / Space / swipe) | Opens the guide scroll instead of walking. Happens once. |
 | Guide        | **案内 GUIDE** button, bottom right | Opens the guide again |
 | HUD          | **SOUND ON / OFF**, bottom right | Turn sound on or off (the equalizer bars dance while it is on). Sound fades out in about 0.3 s, then the audio is paused to save the CPU. |
 | Guide        | (while it is open)          | Every sound is muffled, as if heard through the paper |
@@ -61,29 +67,36 @@ npm run lint     # oxlint
 | Anywhere past the Fall | Stand still for 2 s | A biwa string is plucked: the rooms ahead shift (see *Special chambers*). Once per stop: walk again before it can happen again. Not while you're stopped at a fork. |
 | Anywhere past the Fall | (walking) | Now and then (about once every 90 s of walking, never within 12 s of the last), the rooms shift by themselves |
 | Room shift | (during it, about 2 s) | You can walk inside the room you're in, but not out of it until the new rooms have landed |
-| Castle (dev only) | **Dev → Special → inverted chamber** / **central abyss** | Rebuild the rooms ahead so the next one is that chamber, and teleport to 1.2 m before its door |
-| Castle (dev only) | **Dev → Special → biwa (room shift)** | Shift the rooms where you stand. **biwa events** counts biwa events and shows why the last one came; **camera roll** shows the Inverted Chamber's roll. |
-| Castle (dev only) | **Dev** panel, top right | Drag the sliders to tune fog density and bloom. Click the panel title to collapse it (it starts collapsed on screens under 640 px wide). |
-| Castle (dev only) | **Dev → Quality** | **level** shows the quality level the performance monitor chose, and how often it changed. **pin** fixes it at low, medium or high (the monitor then stops changing it). **Dev → World → batching** shows how many draw calls the static batching saved. |
-| Castle (dev only) | `?perf` in the URL | Shows r3f-perf's panel bottom left: FPS, draw calls, triangles, GPU and CPU time |
 | Hidden figures | Look at one: keep it near the middle of the view, within 60 m, for 1 s | Found: its circle fills, the **FOUND** card shows its number and name, it says its first line, and progress is saved |
 | Hidden figures | Click one (a press without dragging) | Finds it. If it is found already, its card shows again and it says its next line. Nothing behind a wall counts. |
 | After the sixth figure | (none) | The finale plays by itself: walking and looking are locked, every light turns red, a last line appears, and the screen fades back to the title |
-| Castle (dev only) | **Dev → Guide → open** | Opens the guide |
-| Castle (dev only) | **Dev → Figures** | **found** and **mounted** (each mounted figure's distance and gaze time) monitor them. **always appear** puts every figure in every room of its area. **go to next hidden** ticks it, builds the first unfound figure's area as the next room and puts you at its door. **find next** finds the next figure at once (card, line, save; the sixth starts the finale). **reset figures** clears them and the saved progress. |
 | Anywhere | Walk within about 40 m of a hidden figure you haven't found | Its presence builds over a few seconds: the view darkens and drains of color, its rim waves and splits into red and blue fringes, and a dark ripple rolls across the view every few seconds from the figure's side. Stronger the closer you get, through walls too. It drops away as soon as you find the figure. |
 | Anywhere | (walking) | Now and then (every 12–28 s) a lantern near you and on screen gutters: it flickers hard and dims for about a second. Far more often near a hidden figure. |
-| Castle (dev only) | **Dev → Signs** | **presence** shows the strength, which figure and how far, and the heartbeat's rate. **events** counts each sign and shows the last. **force presence** holds the presence at a strength without a figure (0 gives it back to the figures). **ripple** rolls a ripple now. **gutter a lantern** gutters one near you now. |
-| Castle (dev only) | **Dev → Audio** | **context** shows the audio state (*locked* before the first Enter click, then *running* or *suspended*). The buttons play each sound by itself, with sound on: a walking or running step, a shoji opening or shutting and the gate doors (from the front right), a lantern crackle (front right), the biwa without a shift, one heartbeat, a ripple swell, a shift rumble, and the Fall's sound without the Fall. |
-| Castle (dev only) | **Dev → HUD** | **show subtitle** cycles through three sample lines, **toggle sound** flips the sound toggle |
-| Castle (dev only) | **Dev → World → skip to next segment** | Teleport to just past the start of the next segment |
-| Castle (dev only) | **Dev → World → next kind** | Make every segment generated from now on a given kind, including The Forking Hall, The Crossroads, The Stairwell, The Inverted Chamber and The Central Abyss (the 3 already built ahead come first: skip 4 times to reach it). While a kind is forced, the junction schedule is off. |
-| Castle (dev only) | **Dev → World → forking hall** | How many rooms until the next Forking Hall is due |
 | Castle        | `?seed=123` in the URL      | Build the castle from that seed (the same seed always builds the same castle). Without it, every visit builds a new one. |
-| Kit view (`?kit`, dev only) | Drag / right-drag / scroll | Orbit, pan and zoom around the current piece |
+
+### Dev tools (`npm run dev` only)
+
+None of these exist in the production build: the Dev panel (leva), r3f-perf and the kit view are left out of the bundle.
+
+| Where        | Input                       | Action                                      |
+| ------------ | --------------------------- | ------------------------------------------- |
+| Castle | **Dev → Special → inverted chamber** / **central abyss** | Rebuild the rooms ahead so the next one is that chamber, and teleport to 1.2 m before its door |
+| Castle | **Dev → Special → biwa (room shift)** | Shift the rooms where you stand. **biwa events** counts biwa events and shows why the last one came; **camera roll** shows the Inverted Chamber's roll. |
+| Castle | **Dev** panel, top right | Drag the sliders to tune fog density and bloom. Click the panel title to collapse it (it starts collapsed on screens under 640 px wide). |
+| Castle | **Dev → Quality** | **level** shows the quality level the performance monitor chose, and how often it changed. **pin** fixes it at low, medium or high (the monitor then stops changing it). **Dev → World → batching** shows how many draw calls the static batching saved. |
+| Castle | `?perf` in the URL | Shows r3f-perf's panel bottom left: FPS, draw calls, triangles, GPU and CPU time |
+| Castle | **Dev → Guide → open** | Opens the guide |
+| Castle | **Dev → Figures** | **found** and **mounted** (each mounted figure's distance and gaze time) monitor them. **always appear** puts every figure in every room of its area. **go to next hidden** ticks it, builds the first unfound figure's area as the next room and puts you at its door. **find next** finds the next figure at once (card, line, save; the sixth starts the finale). **reset figures** clears them and the saved progress. |
+| Castle | **Dev → Signs** | **presence** shows the strength, which figure and how far, and the heartbeat's rate. **events** counts each sign and shows the last. **force presence** holds the presence at a strength without a figure (0 gives it back to the figures). **ripple** rolls a ripple now. **gutter a lantern** gutters one near you now. |
+| Castle | **Dev → Audio** | **context** shows the audio state (*locked* before the first Enter click, then *running* or *suspended*). The buttons play each sound by itself, with sound on: a walking or running step, a shoji opening or shutting and the gate doors (from the front right), a lantern crackle (front right), the biwa without a shift, one heartbeat, a ripple swell, a shift rumble, and the Fall's sound without the Fall. |
+| Castle | **Dev → HUD** | **show subtitle** cycles through three sample lines, **toggle sound** flips the sound toggle |
+| Castle | **Dev → World → skip to next segment** | Teleport to just past the start of the next segment |
+| Castle | **Dev → World → next kind** | Make every segment generated from now on a given kind, including The Forking Hall, The Crossroads, The Stairwell, The Inverted Chamber and The Central Abyss (the 3 already built ahead come first: skip 4 times to reach it). While a kind is forced, the junction schedule is off. |
+| Castle | **Dev → World → forking hall** | How many rooms until the next Forking Hall is due |
+| Kit view (`?kit`) | Drag / right-drag / scroll | Orbit, pan and zoom around the current piece |
 | Kit view | Piece names at the bottom, or ← → | Glide the camera to the next piece |
 
-## Features so far
+## Features
 
 ### Title screen
 
@@ -796,7 +809,7 @@ Draw calls fall by about a third on average and by 70% at the Gate (182 → 55);
 
 **Reduced motion** (`prefers-reduced-motion`). The head-bob is a gentle dip at 35% of its size, with no sway and no head roll. The Inverted Chamber never rolls the camera (you stay on the floor and look up at the furniture on the ceiling). Everything else stays as before: no shake, no Fall wobble or FOV kick, a still and smaller presence warp, instant fades.
 
-**Page metadata** (`index.html`, `public/`). The title is *The Endless Castle*, with a meta description, Open Graph and Twitter card tags (`og-image.png`: the title screen at 1200 × 630), a new favicon (the vermilion brush circle on the void, in palette colors) and an Apple touch icon. `theme-color` is set to the void color from the palette at startup. `og:image` is a relative path for now: make it absolute (and add `og:url`) when the site gets a domain in step 18.
+**Page metadata** (`index.html`, `public/`). The title is *The Endless Castle*, with a meta description, Open Graph and Twitter card tags (`og-image.png`: the title screen at 1200 × 630), a new favicon (the vermilion brush circle on the void, in palette colors) and an Apple touch icon. `theme-color` is set to the void color from the palette at startup. On Vercel the build makes `og:image` and `twitter:image` absolute and adds `og:url` (see *Deployment and bundle*).
 
 **How to test:**
 
@@ -807,6 +820,38 @@ Draw calls fall by about a third on average and by 70% at the Gate (182 → 55);
 5. In DevTools device mode at 375 × 812 with touch: swipe up to walk, swipe sideways to look, and tap the buttons at a Forking Hall or Stairwell. The intro hint says *Swipe up to enter*, and the buttons have no key letters under them.
 6. Turn on reduced motion (macOS: Accessibility → Display → Reduce motion; or DevTools → Rendering → Emulate prefers-reduced-motion) and reload. The walk has only a faint dip and the horizon never tilts. **Dev → Special → inverted chamber**: you stay upright and the subtitle reads *The room is furnished on its ceiling.*
 7. The tab shows the brush-circle icon and *The Endless Castle*. `npm run build && npm run preview`: no Dev panel, no r3f-perf, and the loading screen works the same.
+
+### Deployment and bundle
+
+**Code splitting.** The title screen no longer waits for three.js. Everything 3D is reached through one dynamic import, `scene/castle.ts` (it re-exports `CastleCanvas` and `prepareCastle`), loaded by `scene/loadCastle.ts`. The title screen starts that download 2 s after it opens, once its own fade-in is done, or at once if you click Enter sooner. The loading screen waits for it before drawing the textures. If the download fails (offline, or a tab left open across a redeploy), the loading screen says *The castle could not be reached* and offers **Try again**, which reloads the page.
+
+To keep three out of the main chunk, nothing the title screen, HUD or audio imports may import three at runtime. `AudioEngine.ts` and `state/doors.ts` used to make a `Vector3` each; they now read the camera's and the door's matrices with plain arithmetic (`transformPoint` in `lib/math.ts`, which gives the same results as three's `applyMatrix4`). Type-only imports (`import type { Camera } from 'three'`) are fine: they vanish at build time.
+
+`vite.config.ts` then groups the libraries:
+
+| Chunk | Contents | Loads | Minified | Gzipped |
+| ----- | -------- | ----- | -------: | ------: |
+| `index` | The app shell: title screen, loading screen, HUD, guide, finale, audio, stores; GSAP | At once | 122 kB | 45 kB |
+| `react-vendor` | React, React DOM, scheduler, zustand | At once | 222 kB | 69 kB |
+| `rolldown-runtime` | The bundler's module runtime | At once | 0.7 kB | 0.4 kB |
+| `index.css` | All the overlay styles | At once | 29 kB | 6.4 kB |
+| `castle` | The game's 3D code: `src/scene`, `src/world` | On entering (prefetched) | 175 kB | 62 kB |
+| `three-vendor` | three, React Three Fiber, drei, postprocessing, maath | On entering (prefetched) | 1,007 kB | 264 kB |
+
+**Before:** one 1,567 kB chunk (461 kB gzipped) that had to load before the title screen could paint. **After:** the title screen needs 374 kB (121 kB gzipped), and the 3D code (1,182 kB, 326 kB gzipped) arrives while you read the title. The total also shrank by about 20 kB gzipped: `@react-three/postprocessing` re-exports an N8AO ambient-occlusion effect the castle never uses, and its `n8ao` dependency doesn't declare itself side-effect free, so the whole library was kept. A tree-shaking rule in `vite.config.ts` drops it. `react-vendor` is its own group because a group also takes in its dependencies: without it, `three-vendor` swallowed React and the main chunk had to load `three-vendor` up front to get it. The vendor chunks change only when a library is upgraded, so they stay cached across deploys of the game. `chunkSizeWarningLimit` is 1,100 kB: `three-vendor` fits under it, and the build warns if anything grows past it.
+
+To see which packages land in which chunk, build with sourcemaps (`npx vite build --sourcemap --outDir /tmp/castle-dist`) and read the `sources` of each `.js.map`.
+
+**Vercel** (`vercel.json`). The framework is Vite: `npm ci`, then `npm run build` (typecheck and build), serving `dist/`. Files under `/assets/` have content hashes in their names, so they're served with `Cache-Control: public, max-age=31536000, immutable`; `index.html` keeps Vercel's default (always revalidated), so a new deploy shows up on the next visit. There are no routes to rewrite: the game is one page, and `?seed`, `?perf` and `?kit` are query strings. At build time on Vercel, `VERCEL_PROJECT_PRODUCTION_URL` holds the production domain, and a small plugin in `vite.config.ts` makes the link-preview image URLs absolute and adds `og:url`; elsewhere they stay relative. `package.json` declares the Node versions Vite 8 needs (`engines`). The lockfile already records the Linux builds of the native tools (TypeScript 7, rolldown, lightningcss, oxlint), so a clean install on Vercel's Linux builders works.
+
+**How to test:**
+
+1. `npm run build`: no chunk-size warning, and the chunks listed above (the hashes differ).
+2. `npm run preview`, open <http://localhost:4173>, and open DevTools → Network → JS. On load only `index`, `react-vendor` and `rolldown-runtime` arrive; about 2 s later `castle` and `three-vendor` follow. Click **Enter the castle**: the loading screen runs as before, and the Gate appears.
+3. Reload and click **Enter in silence** within the first second: the castle chunks start downloading on the click, and the loading screen waits for them.
+4. In DevTools → Network, block the request URL pattern `*three-vendor*`, reload and enter: the loading screen shows *The castle could not be reached* and **Try again**. Unblock it and click **Try again**: the page reloads and entering works.
+5. Run `VERCEL_PROJECT_PRODUCTION_URL=example.vercel.app npm run build` and look at `dist/index.html`: `og:url`, `og:image` and `twitter:image` start with `https://example.vercel.app/`. Run `npm run build` again afterwards to get the relative version back.
+6. After deploying: `curl -sI https://<your-domain>/assets/<any file>` shows the `immutable` cache header, and pasting the URL into a chat app shows the brush-circle preview card.
 
 ### Kit dev view (`?kit`)
 
@@ -825,6 +870,8 @@ Open <http://localhost:5173/?kit> in `npm run dev` to skip the title screen and 
 ## Project structure
 
 ```
+vercel.json             Vercel: Vite framework, npm ci, npm run build, dist/, year-long immutable cache on /assets/
+vite.config.ts          Code splitting (react-vendor / three-vendor groups), the n8ao tree-shaking rule, the chunk-size budget, absolute link-preview URLs on Vercel
 index.html              Title, description, Open Graph / Twitter tags, icons, Google Fonts, root element
 public/
   favicon.svg           The vermilion brush circle on the void (palette colors)
@@ -832,13 +879,13 @@ public/
   og-image.png          Link preview: the title screen at 1200 × 630
 src/
   main.tsx              Entry point; applies the palette to CSS variables
-  App.tsx               Shows the title screen, then the loading screen (the castle mounts under it once its textures are drawn), then the 3D canvas, intro overlay, HUD, guide and finale (+ dev panel in dev); entering resets the session; ?kit opens the kit view
+  App.tsx               Shows the title screen, then the loading screen (the castle mounts under it once its textures are drawn), then the 3D canvas (lazy: from the castle chunk), intro overlay, HUD, guide and finale (+ dev panel in dev); entering resets the session; ?kit opens the kit view
   index.css             Global styles, font variables, .kanji and .label classes
   lib/
     palette.ts          The only source of colors (also exposed as --color-* CSS variables, and the theme-color meta tag)
     color.ts            Blends of two palette colors (three Color or CSS string)
     random.ts           Seeded PRNG (mulberry32), seed hashing, and range / pick / weighted-pick helpers
-    math.ts             clamp, smoothstep, damp, smoothDamp (critically damped spring)
+    math.ts             clamp, smoothstep, damp, smoothDamp (critically damped spring), transformPoint (a point through a 4×4 matrix, without three)
   state/
     useGameStore.ts     zustand store (entered, soundEnabled, introComplete, guideOpen, guideSeen, finale)
     useSubtitleStore.ts The HUD's subtitle line: showSubtitle(en, ja, duration), clearSubtitle()
@@ -868,7 +915,7 @@ src/
     Smoke.css
     DevPanel.tsx        leva panel: fog and bloom, player monitors, world (seed, renderer stats, distant castle stats, room, area, next kind, skip), guide, Figures (found, mounted, always appear, go to next hidden, find next, reset), Signs (presence, events, force presence, ripple, gutter a lantern), HUD subtitle / sound buttons, Special (inverted chamber, central abyss, biwa, roll) (dev builds only)
     IntroOverlay.tsx    "You have been summoned." and the "Scroll to enter" hint ("Swipe up to enter" on touch screens), after the intro; fades once you walk
-    LoadingScreen.tsx   Between the title and the castle: 無限城, a thin progress line, a label; runs prepareCastle, fades out when the first frames have drawn
+    LoadingScreen.tsx   Between the title and the castle: 無限城, a thin progress line, a label; waits for the castle chunk, runs prepareCastle, fades out when the first frames have drawn; Try again if the chunk can't load
     LoadingScreen.css
     IntroOverlay.css
     GuideScroll.tsx     The guide: hanging scroll, unroll / roll-up timeline, tabs, focus trap, Esc
@@ -899,6 +946,8 @@ src/
     KitOverlay.tsx      Kit view overlay: heading, controls hint, piece buttons, ← → keys
     KitOverlay.css
   scene/                3D components (R3F)
+    castle.ts           The castle chunk's entry: re-exports CastleCanvas and prepareCastle (everything 3D is reached from here)
+    loadCastle.ts       loadCastle() / prefetchCastle(): loads the castle chunk once, shares the promise, retries after a failure (the main chunk's only way into the 3D code)
     CastleCanvas.tsx    The <Canvas>: renderer settings, camera, adaptive quality, light pool, backdrop, distant castle, world generator (seeded), player, directors
     CastleCanvas.css    Full-screen layer behind the UI, fade-in
     Atmosphere.tsx      Void background and FogExp2
@@ -1076,6 +1125,42 @@ src/
 
 Style rules, palette and conventions are in [CLAUDE.md](CLAUDE.md).
 
+## Credits
+
+Made by Dsaar. Everything you see and hear is made by the game itself: the geometry is procedural, every texture is drawn on a canvas at load, and every sound is synthesized live with the Web Audio API. There are no third-party models, textures, images or audio files. The icons and the link-preview image in `public/` were made for this project.
+
+**Fonts** (loaded from Google Fonts, both under the [SIL Open Font License 1.1](https://openfontlicense.org)):
+
+- [Cormorant Garamond](https://fonts.google.com/specimen/Cormorant+Garamond) by Christian Thalmann (Catharsis Fonts)
+- [Shippori Mincho](https://fonts.google.com/specimen/Shippori+Mincho) by FONTDASU
+
+**Libraries in the production bundle:**
+
+| Library | License |
+| ------- | ------- |
+| [React](https://react.dev) and React DOM (with scheduler and use-sync-external-store) | MIT |
+| [three.js](https://threejs.org) | MIT |
+| [React Three Fiber](https://github.com/pmndrs/react-three-fiber), [drei](https://github.com/pmndrs/drei), [@react-three/postprocessing](https://github.com/pmndrs/react-postprocessing), [zustand](https://github.com/pmndrs/zustand), [maath](https://github.com/pmndrs/maath), its-fine, suspend-react, react-use-measure (Poimandres) | MIT |
+| [postprocessing](https://github.com/pmndrs/postprocessing) by Raoul van Rüschen | zlib |
+| [GSAP](https://gsap.com) | [GSAP Standard "no charge" License](https://gsap.com/standard-license) |
+
+Built with Vite, TypeScript and oxlint. In development only: [leva](https://github.com/pmndrs/leva) and [r3f-perf](https://github.com/utsuboco/r3f-perf) (MIT).
+
+## Deploying to Vercel
+
+The repository is ready to deploy as it is: `vercel.json` sets everything, so no settings need changing in the dashboard.
+
+**From GitHub (recommended: every push to `main` redeploys):**
+
+1. Push the repository to GitHub.
+2. On [vercel.com/new](https://vercel.com/new), import the repository. Vercel reads `vercel.json`: framework Vite, install `npm ci`, build `npm run build`, output `dist`. Leave the root directory as it is and add no environment variables.
+3. Click **Deploy**. When it's done, the project's domain (`<project>.vercel.app`) is the live URL. Put it at the top of this README.
+4. Every push to `main` deploys to production, and every other branch or pull request gets its own preview URL.
+
+**From the command line:** `npm i -g vercel`, then in the project folder `vercel` (links the project and makes a preview deploy) and `vercel --prod` (production).
+
+After the first deploy, check the live site: the title screen paints before the 3D code arrives, the castle loads, and link previews show the brush-circle card. If you add a custom domain later, redeploy once so the link-preview URLs use it.
+
 ## Progress
 
 - [x] 1. Project setup and style rules
@@ -1095,4 +1180,4 @@ Style rules, palette and conventions are in [CLAUDE.md](CLAUDE.md).
 - [x] 15. Signs and presence
 - [x] 16. Audio
 - [x] 17. Mobile, performance and polish
-- [ ] 18. Deploy
+- [x] 18. Deploy
